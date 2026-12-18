@@ -12,7 +12,8 @@ export interface Track {
   bpm_half_double_ok: boolean;
   /** Camelot code, 1A to 12B. */
   key_camelot: string;
-  duration_sec: number;
+  /** Length in seconds, or null if not recorded. */
+  duration_sec: number | null;
   genre: string;
   /** Coarser grouping used by the genre-switch pathway. */
   genre_family: string;

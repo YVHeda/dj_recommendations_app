@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- M2 catalog pipeline: `npm run build:catalog` validates `data/catalog.csv` (if present) and `data/sample-catalog.csv`, then writes `public/catalog.json` and `public/sample-catalog.json`. Errors list every bad field with its spreadsheet row number and stop the build.
+- Validation rules: all columns present (any order), unique slug ids, Camelot keys 1A to 12B, BPM 30 to 300, energy 1 to 10, familiarity whole number 1 to 5, vocal true/false, duration a positive whole number if given. Warns when genre labels differ only in capitals.
+- Dependency-free CSV reader (`src/catalog/csv.ts`) that handles quoted fields, line breaks in quotes, CRLF and the Excel byte-order mark. Shared with the in-app CSV import planned for M3.
+- Synthetic demo catalog (`data/sample-catalog.csv`, 36 tracks named `Sample Track ...`, source `synthetic`, unverified). Not real tracks.
+- 31 catalog tests (78 total).
+
+### Changed
+- `npm run dev` and `npm run build` now run `build:catalog` first, so CI validates the catalogs on every push.
+- `duration_sec` is optional and may be null (the engine does not use it).
+- Empty `bpm_half_double_ok` and `verified` read as false. Empty `vocal` is an error, since false would be a claim about the track.
+
 - M1 engine (`src/engine/`): Camelot parsing and key relationships with strict/relaxed modes, BPM distance with half/double time, energy fit, five pathway filters, weighted scoring, plain-English reasons, and a hint naming the tightest rule when results are short.
 - `config/pathways.json` (energy ranges, targets, BPM tolerance, genre rule per pathway) and `config/scoring.json` (weights, key scores, defaults). The owner tunes these without touching code.
 - 47 unit tests on synthetic fixtures (`tests/fixtures/tracks.ts`) covering every M1 acceptance check.
