@@ -1,0 +1,146 @@
+// Shared types for the recommendation engine.
+// Field names on Track match the columns of data/catalog.csv one to one,
+// so a row in the spreadsheet and a Track in code read the same way.
+
+export interface Track {
+  id: string;
+  title: string;
+  artist: string;
+  version: string;
+  bpm: number;
+  /** True if the track can be mixed at half or double its tempo. */
+  bpm_half_double_ok: boolean;
+  /** Camelot code, 1A to 12B. */
+  key_camelot: string;
+  duration_sec: number;
+  genre: string;
+  /** Coarser grouping used by the genre-switch pathway. */
+  genre_family: string;
+  /** 1 to 10, owner-assigned. */
+  energy: number;
+  vocal: boolean;
+  /** 1 to 5, how recognizable the track is to a general crowd. */
+  familiarity: number;
+  verified: boolean;
+  source: string;
+  notes?: string;
+}
+
+export type PathwayId =
+  | 'energy_up'
+  | 'maintain_pace'
+  | 'pull_back'
+  | 'singalong'
+  | 'genre_switch';
+
+/**
+ * How a pathway treats genre:
+ * - same_genre: candidate must have the same `genre` label as the current track.
+ * - same_family: candidate must share the current track's `genre_family`.
+ * - different_family: candidate must be in a different `genre_family`.
+ */
+export type GenreRule = 'same_genre' | 'same_family' | 'different_family';
+
+export interface EnergyRule {
+  /** Lowest allowed energy change (candidate minus current). */
+  min: number;
+  /** Highest allowed energy change. */
+  max: number;
+  /** The energy change this pathway likes best. Must sit between min and max. */
+  target: number;
+}
+
+export interface PathwayConfig {
+  label: string;
+  genreRule: GenreRule;
+  energy: EnergyRule;
+  bpmTolerance: number;
+  allowHalfDouble: boolean;
+  requireVocal?: boolean;
+  minFamiliarity?: number;
+}
+
+export type PathwayConfigs = Record<PathwayId, PathwayConfig>;
+
+export type KeyStrictness = 'strict' | 'relaxed';
+
+export type KeyRelationship =
+  | 'same'
+  | 'adjacent'
+  | 'relative'
+  | 'energy_boost'
+  | 'diagonal'
+  | 'other';
+
+export interface Weights {
+  key: number;
+  bpm: number;
+  energy: number;
+  path: number;
+}
+
+export interface ScoringConfig {
+  weights: Weights;
+  keyScores: Record<KeyRelationship, number>;
+  keyStrictness: KeyStrictness;
+  /** Energy score given to a change at the edge of the allowed range (target scores 1). */
+  energyEdgeScore: number;
+  maxResults: number;
+}
+
+/** What the DJ can change in settings. Anything left out falls back to the config files. */
+export interface EngineSettings {
+  keyStrictness?: KeyStrictness;
+  weights?: Partial<Weights>;
+  bpmToleranceOverrides?: Partial<Record<PathwayId, number>>;
+  maxResults?: number;
+}
+
+export type TempoMode = 'normal' | 'half' | 'double';
+
+export interface Deltas {
+  /** Candidate BPM minus current BPM, as listed. */
+  bpm: number;
+  /** BPM gap after half/double-time matching (always 0 or more). */
+  bpmEffective: number;
+  /** How the candidate is played against the current track. */
+  tempoMode: TempoMode;
+  /** Candidate energy minus current energy. */
+  energy: number;
+  keyRelationship: KeyRelationship;
+}
+
+export interface ScoreParts {
+  key: number;
+  bpm: number;
+  energy: number;
+  path: number;
+}
+
+export interface Recommendation {
+  track: Track;
+  score: number;
+  parts: ScoreParts;
+  reasons: string[];
+  deltas: Deltas;
+}
+
+export interface SessionState {
+  current: Track | null;
+  history: Track[];
+}
+
+/** One step of the filter funnel, used to explain empty or short results. */
+export interface FilterStage {
+  stage: 'genre' | 'energy' | 'singalong' | 'bpm' | 'key';
+  /** Candidates still standing after this filter. */
+  remaining: number;
+}
+
+export interface RecommendationResult {
+  pathway: PathwayId;
+  recommendations: Recommendation[];
+  /** Filled when fewer than maxResults options were found. Names the filter that removed the most. */
+  hint?: string;
+  funnel: FilterStage[];
+}

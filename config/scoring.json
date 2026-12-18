@@ -1,0 +1,14 @@
+{
+  "weights": { "key": 0.35, "bpm": 0.25, "energy": 0.25, "path": 0.15 },
+  "keyScores": {
+    "same": 1.0,
+    "adjacent": 0.9,
+    "relative": 0.9,
+    "energy_boost": 0.5,
+    "diagonal": 0.4,
+    "other": 0.0
+  },
+  "keyStrictness": "strict",
+  "energyEdgeScore": 0.5,
+  "maxResults": 10
+}
