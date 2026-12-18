@@ -1,8 +1,253 @@
 import { describe, expect, it } from 'vitest';
-import { ENGINE_VERSION } from '../src/engine';
+import {
+  DEFAULT_PATHWAYS,
+  bpmScore,
+  effectiveBpmDistance,
+  energyScore,
+  keyRelationship,
+  isKeyAllowed,
+  parseCamelot,
+  recommend,
+  type PathwayId,
+} from '../src/engine';
+import { CATALOG, CURRENT, makeTrack } from './fixtures/tracks';
 
-describe('engine scaffold', () => {
-  it('exports a version string', () => {
-    expect(typeof ENGINE_VERSION).toBe('string');
+const ALL_PATHWAYS: PathwayId[] = ['energy_up', 'maintain_pace', 'pull_back', 'singalong', 'genre_switch'];
+const ids = (r: ReturnType<typeof recommend>) => r.recommendations.map((x) => x.track.id);
+
+describe('Camelot', () => {
+  it('parses valid codes and rejects invalid ones', () => {
+    expect(parseCamelot('8A')).toEqual({ number: 8, letter: 'A' });
+    expect(parseCamelot(' 12b ')).toEqual({ number: 12, letter: 'B' });
+    expect(parseCamelot('13A')).toBeNull();
+    expect(parseCamelot('0B')).toBeNull();
+    expect(parseCamelot('8C')).toBeNull();
+  });
+
+  it('treats 12A and 1A as adjacent (wheel wraps)', () => {
+    expect(keyRelationship('12A', '1A')).toBe('adjacent');
+    expect(keyRelationship('1A', '12A')).toBe('adjacent');
+  });
+
+  it('treats 8A and 8B as relative', () => {
+    expect(keyRelationship('8A', '8B')).toBe('relative');
+  });
+
+  it('rejects 8A to 3A in strict mode', () => {
+    const rel = keyRelationship('8A', '3A');
+    expect(rel).toBe('other');
+    expect(isKeyAllowed(rel, 'strict')).toBe(false);
+    expect(isKeyAllowed(rel, 'relaxed')).toBe(false);
+  });
+
+  it('names energy-boost and diagonal moves, allowed only in relaxed mode', () => {
+    expect(keyRelationship('8A', '10A')).toBe('energy_boost');
+    expect(keyRelationship('11A', '1A')).toBe('energy_boost');
+    expect(keyRelationship('8A', '9B')).toBe('diagonal');
+    expect(keyRelationship('1A', '12B')).toBe('diagonal');
+    expect(isKeyAllowed('energy_boost', 'strict')).toBe(false);
+    expect(isKeyAllowed('energy_boost', 'relaxed')).toBe(true);
+    expect(isKeyAllowed('diagonal', 'relaxed')).toBe(true);
+  });
+
+  it('energy boost is upward only: 8A to 6A is not a boost', () => {
+    expect(keyRelationship('8A', '6A')).toBe('other');
+  });
+});
+
+describe('BPM', () => {
+  it('128 vs 64 has distance 0 when half/double is allowed', () => {
+    expect(effectiveBpmDistance(128, 64, true)).toEqual({ distance: 0, mode: 'double' });
+  });
+
+  it('128 vs 64 has distance 64 when half/double is not allowed', () => {
+    expect(effectiveBpmDistance(128, 64, false)).toEqual({ distance: 64, mode: 'normal' });
+  });
+
+  it('detects half time', () => {
+    expect(effectiveBpmDistance(87, 174, true)).toEqual({ distance: 0, mode: 'half' });
+  });
+
+  it('prefers normal tempo on a tie', () => {
+    expect(effectiveBpmDistance(120, 122, true).mode).toBe('normal');
+  });
+
+  it('scores 1 at a perfect match and 0 at the tolerance', () => {
+    expect(bpmScore(0, 4)).toBe(1);
+    expect(bpmScore(2, 4)).toBe(0.5);
+    expect(bpmScore(4, 4)).toBe(0);
+    expect(bpmScore(9, 4)).toBe(0);
+  });
+});
+
+describe('Energy', () => {
+  const rule = { min: 1, max: 2, target: 1 };
+  it('scores the target 1 and the far edge at the edge score', () => {
+    expect(energyScore(1, rule, 0.5)).toBe(1);
+    expect(energyScore(2, rule, 0.5)).toBe(0.5);
+    expect(energyScore(1.5, rule, 0.5)).toBeCloseTo(0.75);
+  });
+  it('scores out-of-range changes 0', () => {
+    expect(energyScore(0, rule, 0.5)).toBe(0);
+    expect(energyScore(3, rule, 0.5)).toBe(0);
+  });
+  it('tolerates decimal rounding at the edges', () => {
+    expect(energyScore(7.5 - 7.0, { min: -0.5, max: 0.5, target: 0 }, 0.5)).toBe(0.5);
+  });
+});
+
+describe('Pathway filters', () => {
+  it.each(ALL_PATHWAYS)('%s excludes candidates outside its energy range', (p) => {
+    const { min, max } = DEFAULT_PATHWAYS[p].energy;
+    const result = recommend(CURRENT, CATALOG, p, { settings: { keyStrictness: 'relaxed' } });
+    for (const r of result.recommendations) {
+      expect(r.deltas.energy).toBeGreaterThanOrEqual(min);
+      expect(r.deltas.energy).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it('energy up returns the +1 and +2 tracks, not +3', () => {
+    const r = recommend(CURRENT, CATALOG, 'energy_up');
+    expect(ids(r).sort()).toEqual(['a-up-1', 'b-up-2']);
+  });
+
+  it('pull back returns the -1 and -2 tracks', () => {
+    const r = recommend(CURRENT, CATALOG, 'pull_back');
+    expect(ids(r).sort()).toEqual(['h-down-1', 'i-down-2']);
+  });
+
+  it('maintain pace drops incompatible keys and BPMs out of tolerance', () => {
+    const r = recommend(CURRENT, CATALOG, 'maintain_pace');
+    expect(ids(r)).not.toContain('e-badkey');
+    expect(ids(r)).not.toContain('g-fast');
+    expect(ids(r)).not.toContain('f-boost');
+    expect(ids(r)).toContain('d-same');
+  });
+
+  it('relaxed key mode admits the energy-boost step', () => {
+    const r = recommend(CURRENT, CATALOG, 'maintain_pace', { settings: { keyStrictness: 'relaxed' } });
+    expect(ids(r)).toContain('f-boost');
+    expect(ids(r)).not.toContain('e-badkey');
+  });
+
+  it('singalong never returns a track without vocals', () => {
+    const r = recommend(CURRENT, CATALOG, 'singalong', { settings: { keyStrictness: 'relaxed' } });
+    expect(r.recommendations.length).toBeGreaterThan(0);
+    for (const x of r.recommendations) {
+      expect(x.track.vocal).toBe(true);
+      expect(x.track.familiarity).toBeGreaterThanOrEqual(4);
+    }
+    expect(ids(r)).toEqual(['j-sing']);
+  });
+
+  it('genre switch never returns a track in the current genre family', () => {
+    const r = recommend(CURRENT, CATALOG, 'genre_switch', { settings: { keyStrictness: 'relaxed' } });
+    expect(r.recommendations.length).toBeGreaterThan(0);
+    for (const x of r.recommendations) {
+      expect(x.track.genre_family).not.toBe(CURRENT.genre_family);
+    }
+    expect(ids(r)).not.toContain('o-cousin');
+  });
+
+  it('genre switch uses half/double time', () => {
+    const r = recommend(CURRENT, CATALOG, 'genre_switch');
+    const half = r.recommendations.find((x) => x.track.id === 'm-switch-half');
+    expect(half?.deltas.tempoMode).toBe('double');
+    expect(half?.deltas.bpmEffective).toBe(0);
+  });
+
+  it('same-genre pathways use half/double only when the candidate allows it', () => {
+    const slow = makeTrack({ id: 'slow-ok', bpm: 60, bpm_half_double_ok: true });
+    const slowNo = makeTrack({ id: 'slow-no', bpm: 60, bpm_half_double_ok: false });
+    const r = recommend(CURRENT, [CURRENT, slow, slowNo], 'maintain_pace');
+    expect(ids(r)).toEqual(['slow-ok']);
+  });
+
+  it('matches genre labels without caring about case or spaces', () => {
+    const t = makeTrack({ id: 'case', genre: ' test genre one ' });
+    expect(ids(recommend(CURRENT, [CURRENT, t], 'maintain_pace'))).toEqual(['case']);
+  });
+});
+
+describe('History and current track', () => {
+  it.each(ALL_PATHWAYS)('%s never returns the current track or anything in history', (p) => {
+    const history = [CATALOG[1], CATALOG[4], CATALOG[10]];
+    const r = recommend(CURRENT, CATALOG, p, { history, settings: { keyStrictness: 'relaxed' } });
+    const out = ids(r);
+    expect(out).not.toContain(CURRENT.id);
+    for (const h of history) expect(out).not.toContain(h.id);
+  });
+});
+
+describe('Scoring and reasons', () => {
+  it.each(ALL_PATHWAYS)('%s gives every recommendation at least 3 reasons', (p) => {
+    const r = recommend(CURRENT, CATALOG, p, { settings: { keyStrictness: 'relaxed' } });
+    for (const x of r.recommendations) expect(x.reasons.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('writes readable reasons', () => {
+    const r = recommend(CURRENT, CATALOG, 'energy_up');
+    const a = r.recommendations.find((x) => x.track.id === 'a-up-1')!;
+    expect(a.reasons).toContain('Key: 8A to 9A (adjacent)');
+    expect(a.reasons).toContain('BPM: +2 (120 to 122, within 4)');
+    expect(a.reasons).toContain('Energy: +1 (5 to 6)');
+  });
+
+  it('flags unverified tracks in the reasons', () => {
+    const t = makeTrack({ id: 'unv', verified: false });
+    const r = recommend(CURRENT, [CURRENT, t], 'maintain_pace');
+    expect(r.recommendations[0].reasons).toContain('Note: BPM and key not yet verified');
+  });
+
+  it('combines parts with the default weights', () => {
+    const r = recommend(CURRENT, CATALOG, 'maintain_pace');
+    const d = r.recommendations.find((x) => x.track.id === 'd-same')!;
+    // key same = 1, BPM gap 1 of 4 = 0.75, energy on target = 1, path = 1
+    expect(d.score).toBeCloseTo(0.35 * 1 + 0.25 * 0.75 + 0.25 * 1 + 0.15 * 1);
+  });
+
+  it('sorts best first, breaking ties by BPM gap then verified', () => {
+    const tie1 = makeTrack({ id: 'tie-unverified', bpm: 120, verified: false });
+    const tie2 = makeTrack({ id: 'tie-verified', bpm: 120, verified: true });
+    const near = makeTrack({ id: 'near', bpm: 121 });
+    const r = recommend(CURRENT, [CURRENT, near, tie1, tie2], 'maintain_pace');
+    expect(ids(r)).toEqual(['tie-verified', 'tie-unverified', 'near']);
+  });
+
+  it('honours weight and tolerance overrides from settings', () => {
+    const r = recommend(CURRENT, CATALOG, 'maintain_pace', {
+      settings: { bpmToleranceOverrides: { maintain_pace: 10 } },
+    });
+    expect(ids(r)).toContain('g-fast');
+  });
+
+  it('caps the list at maxResults', () => {
+    const many = Array.from({ length: 15 }, (_, i) => makeTrack({ id: `many-${i}` }));
+    const r = recommend(CURRENT, [CURRENT, ...many], 'maintain_pace');
+    expect(r.recommendations).toHaveLength(10);
+    expect(r.hint).toBeUndefined();
+  });
+});
+
+describe('Empty and short results', () => {
+  it('names the key filter when key compatibility is what blocks results', () => {
+    const blocked = Array.from({ length: 3 }, (_, i) => makeTrack({ id: `k${i}`, key_camelot: '3A' }));
+    const r = recommend(CURRENT, [CURRENT, ...blocked], 'maintain_pace');
+    expect(r.recommendations).toHaveLength(0);
+    expect(r.hint).toContain('No options found');
+    expect(r.hint).toContain('strict key match');
+    expect(r.hint).toContain('relaxed key mode');
+  });
+
+  it('names the BPM filter when tempo is what blocks results', () => {
+    const blocked = Array.from({ length: 3 }, (_, i) => makeTrack({ id: `b${i}`, bpm: 140 }));
+    const r = recommend(CURRENT, [CURRENT, ...blocked], 'maintain_pace');
+    expect(r.hint).toContain('BPM within 4');
+  });
+
+  it('handles an empty catalog', () => {
+    const r = recommend(CURRENT, [CURRENT], 'energy_up');
+    expect(r.recommendations).toHaveLength(0);
+    expect(r.hint).toContain('no other unplayed tracks');
   });
 });
