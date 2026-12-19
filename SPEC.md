@@ -14,11 +14,13 @@ The user is a working DJ who mixes harmonically (Camelot), keeps tempo within a 
 
 | Pathway | Genre rule | Energy rule (candidate minus current) | Extra rule |
 |---|---|---|---|
-| Energy up | same genre | +1 to +2 | none |
-| Maintain pace | same genre | within +/-0.5 | tightest BPM match preferred |
-| Pull back | same genre | -1 to -2 (slight drop only) | none |
-| Singalong | same genre | within +/-1 | candidate must have `vocal = true` and `familiarity >= 4` |
-| Genre switch | different genre family | within +/-1.5 | wider BPM tolerance, half/double-time allowed |
+| Energy up | same genre | +0.5 to +1 (one star up) | none |
+| Maintain pace | same genre | 0 | tightest BPM match preferred |
+| Pull back | same genre | -1 to -0.5 (one star down) | none |
+| Singalong | same genre | within +/-0.5 | candidate must have `familiarity >= 4` |
+| Genre switch | different genre family | within +/-1 | wider BPM tolerance, half/double-time allowed |
+
+Owner decision (Dec 2026): energy is the rekordbox star rating on a 1 to 5 scale, so the ranges above are half the original 1 to 10 ranges. The vocal flag has no source and is not required by any pathway.
 
 All ranges live in `config/pathways.json`, not in code. The owner will tune them.
 
@@ -40,9 +42,9 @@ Reference scenario for the genre-switch pathway: moving from Pitbull "Hotel Room
 | duration_sec | integer | |
 | genre | string | owner label |
 | genre_family | string | coarser grouping used by the genre-switch pathway |
-| energy | number | 1 to 10, owner-assigned |
-| vocal | bool | has prominent vocals |
-| familiarity | integer | 1 to 5, how recognizable to a general crowd |
+| energy | integer | 1 to 5, the rekordbox star rating. Empty or 0 means unrated: the row is held back from the app. |
+| vocal | bool | optional, informational only |
+| familiarity | integer | 1 to 5, how recognizable to a general crowd. Optional: unrated tracks are left out of singalong only. Suggested from Last.fm listener counts, confirmed by the owner. |
 | verified | bool | true once the owner has checked BPM and key by ear or in software |
 | source | string | `owner`, `getsongbpm`, `rekordbox`, etc. |
 | notes | string | optional |
@@ -78,7 +80,7 @@ Setting `keyStrictness`:
 Let `delta = candidate.energy - current.energy`. Each pathway defines `[min, max]` and a `target`. Hard filter: delta within `[min, max]`. Energy score = `1 - |delta - target| / halfRange`, floored at 0.
 
 ### 5.4 Pathway-specific score
-- Singalong: `0.5 * vocal + 0.5 * (familiarity / 5)`, with `vocal` required.
+- Singalong: `familiarity / 5`.
 - Other pathways: 1.0 (no extra term).
 
 ### 5.5 Combined score
@@ -120,7 +122,7 @@ Checks (unit tests with synthetic fixtures):
 - Camelot wrap: 12A and 1A are adjacent; 8A and 8B are relative; 8A and 3A are incompatible in strict mode.
 - BPM: 128 vs 64 has distance 0 when half/double is allowed, and 64 when not.
 - Each pathway excludes candidates outside its energy range.
-- Singalong never returns a track with `vocal = false`.
+- Singalong never returns a track with `familiarity` below 4 or unrated.
 - Genre switch never returns a track in the current genre family.
 - History and current track are never returned.
 - Every returned recommendation has at least 3 reasons.
@@ -146,7 +148,7 @@ Checks (unit tests with synthetic fixtures):
 - Rekordbox, Serato and Traktor exports already contain analyzed BPM and key. If the owner uses one, an importer is cheaper than any API. Ask the owner which one before building an importer.
 
 ## 11. Open decisions (ask the owner)
-1. Catalog source: hand-curated CSV, or import from rekordbox / Serato / Traktor?
+1. Catalog source: decided. rekordbox XML export, merged into `data/catalog.csv` by an importer that never overwrites owner-edited or verified fields. Full library, one row per version. Genre families come from a mapping file.
 2. Is the first public demo built on a synthetic catalog only? (Default: yes.)
 3. v1.1 priority: live name lookup via proxy, or microphone recognition?
 

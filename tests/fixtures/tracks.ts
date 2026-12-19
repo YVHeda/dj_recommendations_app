@@ -4,7 +4,7 @@ import type { Track } from '../../src/engine';
 
 let counter = 0;
 
-/** Builds a synthetic track. Defaults are a mid-energy, verified, vocal-less track. */
+/** Builds a synthetic track. Defaults are a mid-energy (3 of 5), verified, vocal-less track. */
 export function makeTrack(overrides: Partial<Track> = {}): Track {
   counter += 1;
   const id = overrides.id ?? `test-track-${counter}`;
@@ -19,7 +19,7 @@ export function makeTrack(overrides: Partial<Track> = {}): Track {
     duration_sec: 300,
     genre: 'Test Genre One',
     genre_family: 'Test Family X',
-    energy: 5,
+    energy: 3,
     vocal: false,
     familiarity: 3,
     verified: true,
@@ -29,7 +29,7 @@ export function makeTrack(overrides: Partial<Track> = {}): Track {
 }
 
 /**
- * A small synthetic catalog built around CURRENT (120 BPM, 8A, energy 5,
+ * A small synthetic catalog built around CURRENT (120 BPM, 8A, energy 3 of 5,
  * Test Genre One / Test Family X). Each track is shaped to land in or out of
  * specific pathways.
  */
@@ -38,33 +38,33 @@ export const CURRENT = makeTrack({ id: 'current' });
 export const CATALOG: Track[] = [
   CURRENT,
   // Same genre, energy +1, adjacent key: energy up
-  makeTrack({ id: 'a-up-1', energy: 6, key_camelot: '9A', bpm: 122 }),
-  // Same genre, energy +2, relative key: energy up
-  makeTrack({ id: 'b-up-2', energy: 7, key_camelot: '8B', bpm: 121 }),
+  makeTrack({ id: 'a-up-1', energy: 4, key_camelot: '9A', bpm: 122 }),
+  // Same genre, energy +2, relative key: too big a jump on the 1 to 5 scale
+  makeTrack({ id: 'b-up-2', energy: 5, key_camelot: '8B', bpm: 121 }),
   // Same genre, energy +3: too big a jump for any pathway
-  makeTrack({ id: 'c-up-3', energy: 8, key_camelot: '8A', bpm: 120 }),
+  makeTrack({ id: 'c-up-3', energy: 6, key_camelot: '8A', bpm: 120 }),
   // Same genre, same energy, same key: maintain pace
-  makeTrack({ id: 'd-same', energy: 5, key_camelot: '8A', bpm: 121 }),
+  makeTrack({ id: 'd-same', energy: 3, key_camelot: '8A', bpm: 121 }),
   // Same genre, same energy, incompatible key (3A)
-  makeTrack({ id: 'e-badkey', energy: 5, key_camelot: '3A', bpm: 120 }),
+  makeTrack({ id: 'e-badkey', energy: 3, key_camelot: '3A', bpm: 120 }),
   // Same genre, same energy, energy-boost key (10A): only in relaxed mode
-  makeTrack({ id: 'f-boost', energy: 5, key_camelot: '10A', bpm: 120 }),
+  makeTrack({ id: 'f-boost', energy: 3, key_camelot: '10A', bpm: 120 }),
   // Same genre, same energy, BPM too far (130)
-  makeTrack({ id: 'g-fast', energy: 5, key_camelot: '8A', bpm: 130 }),
+  makeTrack({ id: 'g-fast', energy: 3, key_camelot: '8A', bpm: 130 }),
   // Same genre, energy -1: pull back
-  makeTrack({ id: 'h-down-1', energy: 4, key_camelot: '7A', bpm: 119 }),
-  // Same genre, energy -2: pull back
-  makeTrack({ id: 'i-down-2', energy: 3, key_camelot: '8A', bpm: 118 }),
+  makeTrack({ id: 'h-down-1', energy: 2, key_camelot: '7A', bpm: 119 }),
+  // Same genre, energy -2: too big a drop for pull back
+  makeTrack({ id: 'i-down-2', energy: 1, key_camelot: '8A', bpm: 118 }),
   // Same genre, vocal, familiar: singalong
-  makeTrack({ id: 'j-sing', energy: 5, key_camelot: '8A', bpm: 120, vocal: true, familiarity: 5 }),
+  makeTrack({ id: 'j-sing', energy: 3, key_camelot: '8A', bpm: 120, vocal: true, familiarity: 5 }),
   // Same genre, vocal, but not familiar enough
-  makeTrack({ id: 'k-obscure', energy: 5, key_camelot: '8A', bpm: 120, vocal: true, familiarity: 2 }),
-  // Same genre, familiar but no vocal
-  makeTrack({ id: 'l-instr', energy: 5, key_camelot: '8A', bpm: 120, vocal: false, familiarity: 5 }),
+  makeTrack({ id: 'k-obscure', energy: 3, key_camelot: '8A', bpm: 120, vocal: true, familiarity: 2 }),
+  // Same genre, familiar, no vocal: still a singalong (vocal is not required)
+  makeTrack({ id: 'l-instr', energy: 3, key_camelot: '8A', bpm: 120, vocal: false, familiarity: 5 }),
   // Other family, half-tempo (60 BPM plays at double time against 120): genre switch
-  makeTrack({ id: 'm-switch-half', genre: 'Test Genre Two', genre_family: 'Test Family Y', energy: 5, key_camelot: '8A', bpm: 60 }),
+  makeTrack({ id: 'm-switch-half', genre: 'Test Genre Two', genre_family: 'Test Family Y', energy: 3, key_camelot: '8A', bpm: 60 }),
   // Other family, 125 BPM (within the 6 BPM switch tolerance): genre switch
-  makeTrack({ id: 'n-switch', genre: 'Test Genre Three', genre_family: 'Test Family Z', energy: 6, key_camelot: '9A', bpm: 125 }),
+  makeTrack({ id: 'n-switch', genre: 'Test Genre Three', genre_family: 'Test Family Z', energy: 4, key_camelot: '9A', bpm: 125 }),
   // Different genre label but SAME family: not a genre switch, not same-genre either
-  makeTrack({ id: 'o-cousin', genre: 'Test Genre Four', genre_family: 'Test Family X', energy: 5, key_camelot: '8A', bpm: 120 }),
+  makeTrack({ id: 'o-cousin', genre: 'Test Genre Four', genre_family: 'Test Family X', energy: 3, key_camelot: '8A', bpm: 120 }),
 ];

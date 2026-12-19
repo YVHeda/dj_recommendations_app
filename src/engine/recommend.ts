@@ -4,7 +4,7 @@
 //   1. Start with every track in the catalog.
 //   2. Remove the track playing now and anything already played this set.
 //   3. Apply the pathway's hard rules, in this order: genre, energy change,
-//      singalong requirements (vocal, familiarity), BPM gap, key compatibility.
+//      singalong requirement (familiarity), BPM gap, key compatibility.
 //      A track that breaks any rule is out. We count how many survive each
 //      step so we can explain a short list.
 //   4. Score each survivor from 0 to 1 on four things: key, BPM, energy, and a
@@ -101,12 +101,9 @@ export function recommend(
   pool = pool.filter((t) => isEnergyInRange(t.energy - current.energy, pathway.energy));
   funnel.push({ stage: 'energy', remaining: pool.length });
 
-  if (pathway.requireVocal || pathway.minFamiliarity !== undefined) {
-    pool = pool.filter(
-      (t) =>
-        (!pathway.requireVocal || t.vocal) &&
-        (pathway.minFamiliarity === undefined || t.familiarity >= pathway.minFamiliarity),
-    );
+  const minFamiliarity = pathway.minFamiliarity;
+  if (minFamiliarity !== undefined) {
+    pool = pool.filter((t) => t.familiarity !== null && t.familiarity >= minFamiliarity);
     funnel.push({ stage: 'singalong', remaining: pool.length });
   }
 
@@ -129,8 +126,8 @@ export function recommend(
       key: scoring.keyScores[rel],
       bpm: bpmScore(bpm.distance, tolerance),
       energy: energyScore(energyDelta, pathway.energy, scoring.energyEdgeScore),
-      // Singalong rewards vocals and crowd familiarity. Other pathways have no extra term.
-      path: pathway.requireVocal ? 0.5 * (t.vocal ? 1 : 0) + 0.5 * (t.familiarity / 5) : 1,
+      // Singalong rewards crowd familiarity (5/5 scores 1.0). Other pathways have no extra term.
+      path: minFamiliarity !== undefined ? (t.familiarity ?? 0) / 5 : 1,
     };
     const score =
       weights.key * parts.key +
@@ -183,8 +180,8 @@ export function recommend(
 }
 
 function pathwayReason(current: Track, t: Track, pathway: PathwayConfig): string {
-  if (pathway.requireVocal) {
-    return `Singalong: ${t.vocal ? 'vocal' : 'no vocal'}, familiarity ${t.familiarity}/5`;
+  if (pathway.minFamiliarity !== undefined) {
+    return `Singalong: familiarity ${t.familiarity}/5`;
   }
   switch (pathway.genreRule) {
     case 'different_family':
@@ -234,7 +231,7 @@ function buildHint(
           ? `the same genre family (${current.genre_family})`
           : `the same genre (${current.genre})`,
     energy: `an energy change of ${signed(e.min)} to ${signed(e.max)}`,
-    singalong: `a prominent vocal and familiarity of ${pathway.minFamiliarity ?? 1} or more`,
+    singalong: `a familiarity of ${pathway.minFamiliarity ?? 1} or more`,
     bpm: `a BPM within ${fmt(tolerance)}`,
     key: `a ${keyStrictness} key match with ${current.key_camelot}`,
   };

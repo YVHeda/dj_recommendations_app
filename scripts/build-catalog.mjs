@@ -4,6 +4,7 @@
 //   data/sample-catalog.csv -> public/sample-catalog.json  (synthetic demo, always built)
 //   data/catalog.csv        -> public/catalog.json         (owner catalog, built if present)
 // Any error stops the build and lists every bad row, with its row number.
+// Rows missing energy or genre family are held back (not an error) and counted.
 //
 // The validation logic lives in src/catalog/ (TypeScript). Node 22.18 and
 // later run it directly by stripping the type annotations.
@@ -34,7 +35,7 @@ for (const { input, output, required } of CATALOGS) {
     continue;
   }
 
-  const { tracks, errors, warnings } = validateCatalog(readFileSync(inPath, 'utf8'));
+  const { tracks, errors, warnings, heldBack } = validateCatalog(readFileSync(inPath, 'utf8'));
   for (const w of warnings) console.warn(`${input}: warning: ${formatIssue(w)}`);
 
   if (errors.length > 0) {
@@ -49,6 +50,11 @@ for (const { input, output, required } of CATALOGS) {
   writeFileSync(outPath, JSON.stringify({ version: 1, tracks }, null, 2) + '\n');
   const unverified = tracks.filter((t) => !t.verified).length;
   console.log(`${input}: ${tracks.length} track(s), ${unverified} unverified -> ${relative(root, outPath)}`);
+  if (heldBack.length > 0) {
+    console.log(`${input}: ${heldBack.length} row(s) held back until energy or genre_family is filled in:`);
+    for (const h of heldBack.slice(0, 20)) console.log(`  ${formatIssue(h)}`);
+    if (heldBack.length > 20) console.log(`  ...and ${heldBack.length - 20} more`);
+  }
 }
 
 process.exit(failed ? 1 : 0);

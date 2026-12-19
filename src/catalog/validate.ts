@@ -2,8 +2,12 @@
 //
 // Reads the owner's catalog CSV and turns each row into a Track the engine
 // can use. Every problem is reported with its spreadsheet row number and
-// column, so it can be fixed directly in the sheet. Nothing is guessed: a
-// missing BPM, key, energy or vocal flag is an error, not a default.
+// column, so it can be fixed directly in the sheet. Nothing is guessed:
+//   - a missing title, artist, BPM or key is an error and stops the build;
+//   - a missing energy (star rating) or genre family holds the row back: it
+//     stays in the CSV but is left out of the app until it is filled in;
+//   - a missing familiarity keeps the track out of the singalong pathway only;
+//   - vocal is optional and informational.
 //
 // Pure module (no file or network access), so the build script and, later,
 // the in-app CSV import can share it.
@@ -44,6 +48,8 @@ export interface CatalogResult {
   errors: CatalogIssue[];
   /** Not fatal, but worth a look (for example "House" and "house" both used). */
   warnings: CatalogIssue[];
+  /** Valid rows left out of the app because energy or genre family is not filled in yet. */
+  heldBack: CatalogIssue[];
 }
 
 // Sanity limits. A BPM outside this range is almost certainly a typo.
@@ -59,15 +65,16 @@ export function validateCatalog(csvText: string): CatalogResult {
   const errors: CatalogIssue[] = [];
   const warnings: CatalogIssue[] = [];
   const tracks: Track[] = [];
+  const heldBack: CatalogIssue[] = [];
 
   let records;
   try {
     records = parseCsv(csvText);
   } catch (e) {
-    return { tracks, warnings, errors: [{ row: 0, message: (e as Error).message }] };
+    return { tracks, warnings, heldBack, errors: [{ row: 0, message: (e as Error).message }] };
   }
   if (records.length === 0) {
-    return { tracks, warnings, errors: [{ row: 1, message: 'File is empty: expected a header row.' }] };
+    return { tracks, warnings, heldBack, errors: [{ row: 1, message: 'File is empty: expected a header row.' }] };
   }
 
   // Header: every column must be present. Order does not matter.
@@ -75,7 +82,7 @@ export function validateCatalog(csvText: string): CatalogResult {
   const missing = COLUMNS.filter((c) => !header.includes(c));
   if (missing.length > 0) {
     errors.push({ row: 1, message: `Header is missing column(s): ${missing.join(', ')}` });
-    return { tracks, errors, warnings };
+    return { tracks, errors, warnings, heldBack };
   }
   const extra = header.filter((h) => h !== '' && !(COLUMNS as readonly string[]).includes(h));
   if (extra.length > 0) {
@@ -105,9 +112,11 @@ export function validateCatalog(csvText: string): CatalogResult {
       return v;
     };
 
-    const number = (c: Column, min: number, max: number, integer: boolean): number | null => {
-      const raw = required(c);
-      if (raw === null) return null;
+    // Returns undefined for an empty cell (the caller decides what that means),
+    // null for an invalid value (already reported), or the number.
+    const optionalNumber = (c: Column, min: number, max: number, integer: boolean): number | null | undefined => {
+      const raw = get(c);
+      if (raw === '') return undefined;
       const n = Number(raw);
       if (!Number.isFinite(n)) {
         fail(c, `${c} must be a number, got "${raw}"`);
@@ -123,19 +132,23 @@ export function validateCatalog(csvText: string): CatalogResult {
       }
       return n;
     };
-
-    // `fallback` is used only for flags where "not filled in" safely means false.
-    const bool = (c: Column, fallback?: boolean): boolean | null => {
-      const raw = get(c).toLowerCase();
-      if (raw === '') {
-        if (fallback !== undefined) return fallback;
-        fail(c, `${c} is required (true or false)`);
+    const number = (c: Column, min: number, max: number, integer: boolean): number | null => {
+      const n = optionalNumber(c, min, max, integer);
+      if (n === undefined) {
+        fail(c, `${c} is required`);
         return null;
       }
+      return n;
+    };
+
+    // An empty cell returns `empty`. An invalid value is reported and returns undefined.
+    const bool = <E,>(c: Column, empty: E): boolean | E | undefined => {
+      const raw = get(c).toLowerCase();
+      if (raw === '') return empty;
       if (TRUE_WORDS.has(raw)) return true;
       if (FALSE_WORDS.has(raw)) return false;
       fail(c, `${c} must be true or false, got "${get(c)}"`);
-      return null;
+      return undefined;
     };
 
     const id = required('id');
@@ -167,10 +180,11 @@ export function validateCatalog(csvText: string): CatalogResult {
     if (get('duration_sec') !== '') duration = number('duration_sec', 1, 24 * 60 * 60, true);
 
     const genre = required('genre');
-    const family = required('genre_family');
-    const energy = number('energy', 1, 10, false);
-    const familiarity = number('familiarity', 1, 5, true);
-    const vocal = bool('vocal');
+    const family = get('genre_family');
+    // Energy is the rekordbox star rating, 1 to 5. Empty or 0 means "not rated yet".
+    const energy = get('energy') === '0' ? undefined : optionalNumber('energy', 1, 5, true);
+    const familiarity = optionalNumber('familiarity', 1, 5, true);
+    const vocal = bool('vocal', null);
     // Empty means "not confirmed", which is the safe reading for these two.
     const halfDouble = bool('bpm_half_double_ok', false);
     const verified = bool('verified', false);
@@ -178,6 +192,15 @@ export function validateCatalog(csvText: string): CatalogResult {
 
     if (rowErrors.length > 0) {
       errors.push(...rowErrors);
+      continue;
+    }
+
+    const missingForApp = [
+      energy === undefined ? 'energy (star rating)' : null,
+      family === '' ? 'genre_family' : null,
+    ].filter((x) => x !== null);
+    if (missingForApp.length > 0) {
+      heldBack.push({ row, message: `held back: no ${missingForApp.join(' or ')}` });
       continue;
     }
 
@@ -205,10 +228,10 @@ export function validateCatalog(csvText: string): CatalogResult {
       key_camelot: key!,
       duration_sec: duration,
       genre: genre!,
-      genre_family: family!,
+      genre_family: family,
       energy: energy!,
-      vocal: vocal!,
-      familiarity: familiarity!,
+      vocal: vocal ?? null,
+      familiarity: familiarity ?? null,
       verified: verified!,
       source: source!,
       notes: get('notes') || undefined,
@@ -218,7 +241,7 @@ export function validateCatalog(csvText: string): CatalogResult {
   if (records.length === 1) {
     warnings.push({ row: 1, message: 'Catalog has a header but no tracks.' });
   }
-  return { tracks, errors, warnings };
+  return { tracks, errors, warnings, heldBack };
 }
 
 export function formatIssue(issue: CatalogIssue): string {
