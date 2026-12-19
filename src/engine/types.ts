@@ -17,11 +17,12 @@ export interface Track {
   genre: string;
   /** Coarser grouping used by the genre-switch pathway. */
   genre_family: string;
-  /** 1 to 10, owner-assigned. */
+  /** 1 to 5, the rekordbox star rating. */
   energy: number;
-  vocal: boolean;
-  /** 1 to 5, how recognizable the track is to a general crowd. */
-  familiarity: number;
+  /** Has prominent vocals, or null if not recorded. Informational only: no pathway requires it. */
+  vocal: boolean | null;
+  /** 1 to 5, how recognizable the track is to a general crowd, or null if not rated yet. */
+  familiarity: number | null;
   verified: boolean;
   source: string;
   notes?: string;
@@ -57,7 +58,7 @@ export interface PathwayConfig {
   energy: EnergyRule;
   bpmTolerance: number;
   allowHalfDouble: boolean;
-  requireVocal?: boolean;
+  /** Candidate must have at least this familiarity. Tracks with no familiarity rating are left out. */
   minFamiliarity?: number;
 }
 

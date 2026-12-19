@@ -17,7 +17,7 @@ const GOOD: Record<string, string> = {
   duration_sec: '300',
   genre: 'Test Genre',
   genre_family: 'Test Family',
-  energy: '6',
+  energy: '4',
   vocal: 'true',
   familiarity: '3',
   verified: 'true',
@@ -57,7 +57,7 @@ describe('Catalog validation', () => {
   it('accepts a good row and converts types', () => {
     const { tracks, errors } = validateCatalog(csv(row()));
     expect(errors).toEqual([]);
-    expect(tracks[0]).toMatchObject({ bpm: 124, energy: 6, vocal: true, familiarity: 3, duration_sec: 300 });
+    expect(tracks[0]).toMatchObject({ bpm: 124, energy: 4, vocal: true, familiarity: 3, duration_sec: 300 });
     expect(tracks[0].notes).toBeUndefined();
   });
 
@@ -84,12 +84,11 @@ describe('Catalog validation', () => {
     ['key_camelot', '8C', 'Camelot'],
     ['bpm', 'fast', 'number'],
     ['bpm', '12', 'between'],
-    ['energy', '11', 'between'],
-    ['energy', '0', 'between'],
+    ['energy', '6', 'between'],
+    ['energy', '2.5', 'whole number'],
     ['familiarity', '3.5', 'whole number'],
     ['familiarity', '6', 'between'],
     ['vocal', 'maybe', 'true or false'],
-    ['vocal', '', 'required'],
     ['duration_sec', '-5', 'between'],
     ['id', 'Has Spaces', 'lowercase'],
     ['title', '', 'required'],
@@ -105,6 +104,28 @@ describe('Catalog validation', () => {
   it('reports every bad field, not just the first', () => {
     const { errors } = validateCatalog(csv(row({ bpm: 'x', energy: '99', key_camelot: 'Q' })));
     expect(errors.map((e) => e.column).sort()).toEqual(['bpm', 'energy', 'key_camelot']);
+  });
+
+  it('holds back rows with no energy (empty or 0 stars) or no genre family, without failing', () => {
+    const { tracks, errors, heldBack } = validateCatalog(
+      csv(
+        row(),
+        row({ id: 'test-track-b', energy: '' }),
+        row({ id: 'test-track-c', energy: '0' }),
+        row({ id: 'test-track-d', genre_family: '' }),
+      ),
+    );
+    expect(errors).toEqual([]);
+    expect(tracks.map((t) => t.id)).toEqual(['test-track-a']);
+    expect(heldBack.map((h) => h.row)).toEqual([3, 4, 5]);
+    expect(heldBack[0].message).toContain('energy');
+    expect(heldBack[2].message).toContain('genre_family');
+  });
+
+  it('keeps rows with no familiarity or vocal, as null', () => {
+    const { tracks, errors } = validateCatalog(csv(row({ familiarity: '', vocal: '' })));
+    expect(errors).toEqual([]);
+    expect(tracks[0]).toMatchObject({ familiarity: null, vocal: null });
   });
 
   it('rejects duplicate ids and names the first row', () => {

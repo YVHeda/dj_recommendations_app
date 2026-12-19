@@ -106,14 +106,14 @@ describe('Pathway filters', () => {
     }
   });
 
-  it('energy up returns the +1 and +2 tracks, not +3', () => {
+  it('energy up returns the +1 track only (+2 is too big a jump on the 1 to 5 scale)', () => {
     const r = recommend(CURRENT, CATALOG, 'energy_up');
-    expect(ids(r).sort()).toEqual(['a-up-1', 'b-up-2']);
+    expect(ids(r)).toEqual(['a-up-1']);
   });
 
-  it('pull back returns the -1 and -2 tracks', () => {
+  it('pull back returns the -1 track only', () => {
     const r = recommend(CURRENT, CATALOG, 'pull_back');
-    expect(ids(r).sort()).toEqual(['h-down-1', 'i-down-2']);
+    expect(ids(r)).toEqual(['h-down-1']);
   });
 
   it('maintain pace drops incompatible keys and BPMs out of tolerance', () => {
@@ -130,14 +130,24 @@ describe('Pathway filters', () => {
     expect(ids(r)).not.toContain('e-badkey');
   });
 
-  it('singalong never returns a track without vocals', () => {
+  it('singalong returns only tracks with familiarity 4 or more, vocal or not', () => {
     const r = recommend(CURRENT, CATALOG, 'singalong', { settings: { keyStrictness: 'relaxed' } });
-    expect(r.recommendations.length).toBeGreaterThan(0);
-    for (const x of r.recommendations) {
-      expect(x.track.vocal).toBe(true);
-      expect(x.track.familiarity).toBeGreaterThanOrEqual(4);
-    }
-    expect(ids(r)).toEqual(['j-sing']);
+    for (const x of r.recommendations) expect(x.track.familiarity).toBeGreaterThanOrEqual(4);
+    expect(ids(r).sort()).toEqual(['j-sing', 'l-instr']);
+  });
+
+  it('singalong leaves out tracks with no familiarity rating', () => {
+    const unrated = makeTrack({ id: 'unrated', familiarity: null });
+    expect(ids(recommend(CURRENT, [CURRENT, unrated], 'singalong'))).toEqual([]);
+    expect(ids(recommend(CURRENT, [CURRENT, unrated], 'maintain_pace'))).toEqual(['unrated']);
+  });
+
+  it('singalong scores familiarity: 5/5 beats 4/5', () => {
+    const four = makeTrack({ id: 'fam-4', familiarity: 4 });
+    const five = makeTrack({ id: 'fam-5', familiarity: 5 });
+    const r = recommend(CURRENT, [CURRENT, four, five], 'singalong');
+    expect(ids(r)).toEqual(['fam-5', 'fam-4']);
+    expect(r.recommendations[0].reasons).toContain('Singalong: familiarity 5/5');
   });
 
   it('genre switch never returns a track in the current genre family', () => {
@@ -190,7 +200,7 @@ describe('Scoring and reasons', () => {
     const a = r.recommendations.find((x) => x.track.id === 'a-up-1')!;
     expect(a.reasons).toContain('Key: 8A to 9A (adjacent)');
     expect(a.reasons).toContain('BPM: +2 (120 to 122, within 4)');
-    expect(a.reasons).toContain('Energy: +1 (5 to 6)');
+    expect(a.reasons).toContain('Energy: +1 (3 to 4)');
   });
 
   it('flags unverified tracks in the reasons', () => {

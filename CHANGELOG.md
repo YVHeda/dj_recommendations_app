@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Changed (owner decisions, Dec 2026, overriding the original SPEC)
+- Energy is the rekordbox star rating, 1 to 5 (was 1 to 10). Pathway energy ranges halved: energy up +0.5 to +1, maintain 0, pull back -1 to -0.5, singalong +/-0.5, genre switch +/-1. With whole-star ratings each pathway allows one energy step, so energy no longer ranks tracks within a pathway.
+- Vocal is optional and no pathway requires it. Singalong qualifies on familiarity 4 or more, and its score is familiarity / 5.
+- Rows with no energy (empty or 0 stars) or no genre family are held back from `catalog.json` instead of failing the build. `build:catalog` prints how many and which rows.
+- Familiarity is optional. Unrated tracks are left out of singalong only.
+- Synthetic sample catalog and test fixtures moved to the 1 to 5 energy scale.
+
 ### Added
 - M2 catalog pipeline: `npm run build:catalog` validates `data/catalog.csv` (if present) and `data/sample-catalog.csv`, then writes `public/catalog.json` and `public/sample-catalog.json`. Errors list every bad field with its spreadsheet row number and stop the build.
 - Validation rules: all columns present (any order), unique slug ids, Camelot keys 1A to 12B, BPM 30 to 300, energy 1 to 10, familiarity whole number 1 to 5, vocal true/false, duration a positive whole number if given. Warns when genre labels differ only in capitals.
