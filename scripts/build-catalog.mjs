@@ -4,7 +4,8 @@
 //   data/sample-catalog.csv -> public/sample-catalog.json  (synthetic demo, always built)
 //   data/catalog.csv        -> public/catalog.json         (owner catalog, built if present)
 // Any error stops the build and lists every bad row, with its row number.
-// Rows missing energy or genre family are held back (not an error) and counted.
+// Rows missing energy, genre or genre family are held back (not an error) and counted.
+// Blank genre families are filled from config/genre-families.json.
 //
 // The validation logic lives in src/catalog/ (TypeScript). Node 22.18 and
 // later run it directly by stripping the type annotations.
@@ -17,25 +18,38 @@ import { formatIssue, validateCatalog } from '../src/catalog/index.ts';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const CATALOGS = [
-  { input: 'data/sample-catalog.csv', output: 'public/sample-catalog.json', required: true },
-  { input: 'data/catalog.csv', output: 'public/catalog.json', required: false },
+  { input: 'data/sample-catalog.csv', output: 'public/sample-catalog.json', required: true, useMapping: false },
+  { input: 'data/catalog.csv', output: 'public/catalog.json', required: false, useMapping: true },
 ];
+
+const mappingPath = join(root, 'config/genre-families.json');
+let genreFamilies = {};
+try {
+  genreFamilies = JSON.parse(readFileSync(mappingPath, 'utf8'));
+} catch (e) {
+  console.error(`config/genre-families.json: cannot read it (${e.message}).`);
+  process.exit(1);
+}
 
 let failed = false;
 
-for (const { input, output, required } of CATALOGS) {
+for (const { input, output, required, useMapping } of CATALOGS) {
   const inPath = join(root, input);
   if (!existsSync(inPath)) {
     if (required) {
       console.error(`${input}: not found.`);
       failed = true;
     } else {
-      console.log(`${input}: not found, skipped. Copy data/catalog.template.csv to ${input} to start your catalog.`);
+      console.log(
+        `${input}: not found, skipped. Run npm run import:rekordbox, or copy data/catalog.template.csv to ${input}.`,
+      );
     }
     continue;
   }
 
-  const { tracks, errors, warnings, heldBack } = validateCatalog(readFileSync(inPath, 'utf8'));
+  const { tracks, errors, warnings, heldBack } = validateCatalog(readFileSync(inPath, 'utf8'), {
+    genreFamilies: useMapping ? genreFamilies : {},
+  });
   for (const w of warnings) console.warn(`${input}: warning: ${formatIssue(w)}`);
 
   if (errors.length > 0) {
@@ -50,10 +64,21 @@ for (const { input, output, required } of CATALOGS) {
   writeFileSync(outPath, JSON.stringify({ version: 1, tracks }, null, 2) + '\n');
   const unverified = tracks.filter((t) => !t.verified).length;
   console.log(`${input}: ${tracks.length} track(s), ${unverified} unverified -> ${relative(root, outPath)}`);
+
   if (heldBack.length > 0) {
-    console.log(`${input}: ${heldBack.length} row(s) held back until energy or genre_family is filled in:`);
-    for (const h of heldBack.slice(0, 20)) console.log(`  ${formatIssue(h)}`);
-    if (heldBack.length > 20) console.log(`  ...and ${heldBack.length - 20} more`);
+    console.log(`${input}: ${heldBack.length} row(s) held back until filled in.`);
+    const counts = {};
+    for (const h of heldBack) counts[h.message] = (counts[h.message] ?? 0) + 1;
+    for (const [reason, n] of Object.entries(counts)) console.log(`  ${n} x ${reason}`);
+
+    const genres = {};
+    for (const h of heldBack) if (h.unmappedGenre) genres[h.unmappedGenre] = (genres[h.unmappedGenre] ?? 0) + 1;
+    const list = Object.entries(genres).sort((a, b) => b[1] - a[1]);
+    if (list.length > 0) {
+      console.log(`  Genres with no family in config/genre-families.json (tracks):`);
+      for (const [g, n] of list.slice(0, 30)) console.log(`    ${g} (${n})`);
+      if (list.length > 30) console.log(`    ...and ${list.length - 30} more`);
+    }
   }
 }
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic rekordbox export for tests. Not real tracks. -->
+<DJ_PLAYLISTS Version="1.0.0">
+  <PRODUCT Name="rekordbox" Version="7.0.0" Company="AlphaTheta"/>
+  <COLLECTION Entries="7">
+    <TRACK TrackID="1" Name="Test Track A" Artist="Test Artist" Mix="Extended Mix" Genre="Test House" AverageBpm="124.00" Tonality="Am" TotalTime="360" Rating="204" Location="file://localhost/x/a.mp3">
+      <TEMPO Inizio="0.02" Bpm="124.00" Metro="4/4" Battito="1"/>
+    </TRACK>
+    <TRACK TrackID="2" Name="Test Track A" Artist="Test Artist" Mix="Radio Edit" Genre="Test House" AverageBpm="124.00" Tonality="Am" TotalTime="200" Rating="204"/>
+    <TRACK TrackID="3" Name="Test Track B &amp; Friends" Artist="Tést Ärtist" Mix="" Genre="Test Pop" AverageBpm="100.50" Tonality="8B" TotalTime="210" Rating="0"/>
+    <TRACK TrackID="4" Name="Test Track Unanalysed" Artist="Test Artist" Genre="Test House" AverageBpm="0.00" Tonality="" TotalTime="300" Rating="102"/>
+    <TRACK TrackID="5" Name="Test Track Odd Key" Artist="Test Artist" Genre="Test House" AverageBpm="120.00" Tonality="Hm" TotalTime="300" Rating="102"/>
+    <TRACK TrackID="6" Name="Test Track C" Artist="Test Artist" Genre="" AverageBpm="87.00" Tonality="F#m" TotalTime="250" Rating="255"/>
+    <TRACK TrackID="7" Name="Test Track A" Artist="Test Artist" Mix="Extended Mix" Genre="Test House" AverageBpm="124.00" Tonality="Am" TotalTime="360" Rating="204"/>
+  </COLLECTION>
+  <PLAYLISTS>
+    <NODE Type="0" Name="ROOT" Count="1">
+      <NODE Name="Test Playlist" Type="1" KeyType="0" Entries="1">
+        <TRACK Key="1"/>
+      </NODE>
+    </NODE>
+  </PLAYLISTS>
+</DJ_PLAYLISTS>

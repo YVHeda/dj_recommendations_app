@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import {
+  convertTracks,
+  mergeImport,
+  parseRekordboxXml,
+  ratingToStars,
+  readCatalogRows,
+  slugify,
+  toCamelot,
+  validateCatalog,
+  genreFamilyLookup,
+  COLUMNS,
+  type ImportedTrack,
+} from '../src/catalog/index.ts';
+import xml from './fixtures/rekordbox-synthetic.xml?raw';
+
+describe('rekordbox XML', () => {
+  const parsed = parseRekordboxXml(xml);
+
+  it('reads collection tracks only, not playlist entries', () => {
+    expect(parsed).toHaveLength(7);
+    expect(parsed.map((t) => t.trackId)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  });
+
+  it('decodes XML entities and keeps accents', () => {
+    expect(parsed[2].title).toBe('Test Track B & Friends');
+    expect(parsed[2].artist).toBe('Tést Ärtist');
+  });
+
+  it('rejects a file with no collection', () => {
+    expect(() => parseRekordboxXml('<DJ_PLAYLISTS></DJ_PLAYLISTS>')).toThrow(/COLLECTION/);
+  });
+});
+
+describe('Conversions', () => {
+  it.each([
+    ['Am', '8A'], ['C', '8B'], ['F#m', '11A'], ['Gbm', '11A'], ['Db', '3B'], ['C#', '3B'],
+    ['Ebm', '2A'], ['B', '1B'], ['Bbm', '3A'], ['8A', '8A'], ['12b', '12B'], ['A minor', '8A'],
+    ['Amaj', '11B'], ['F♯m', '11A'],
+  ])('key %s is Camelot %s', (k, c) => {
+    expect(toCamelot(k)).toBe(c);
+  });
+
+  it('returns null for unknown keys', () => {
+    expect(toCamelot('Hm')).toBeNull();
+    expect(toCamelot('')).toBeNull();
+    expect(toCamelot('13A')).toBeNull();
+  });
+
+  it('converts rekordbox ratings to stars', () => {
+    expect([0, 51, 102, 153, 204, 255].map((r) => ratingToStars(String(r)))).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(ratingToStars('')).toBe(0);
+  });
+
+  it('builds ids from artist, title and mix', () => {
+    expect(slugify('Tést Ärtist Test Track B & Friends')).toBe('test-artist-test-track-b-friends');
+  });
+});
+
+describe('convertTracks', () => {
+  const { imported, skipped } = convertTracks(parseRekordboxXml(xml));
+  const byId = Object.fromEntries(imported.map((t) => [t.id, t]));
+
+  it('gives each version its own row', () => {
+    expect(byId['test-artist-test-track-a-extended-mix'].fields.duration_sec).toBe('360');
+    expect(byId['test-artist-test-track-a-radio-edit'].fields.duration_sec).toBe('200');
+  });
+
+  it('gives a duplicate track in the library a distinct id', () => {
+    expect(byId['test-artist-test-track-a-extended-mix-rb7']).toBeDefined();
+  });
+
+  it('maps fields: key to Camelot, stars to energy, BPM tidied', () => {
+    expect(byId['test-artist-test-track-a-extended-mix'].fields).toEqual({
+      title: 'Test Track A',
+      artist: 'Test Artist',
+      version: 'Extended Mix',
+      bpm: '124',
+      key_camelot: '8A',
+      duration_sec: '360',
+      genre: 'Test House',
+      energy: '4',
+    });
+    expect(byId['test-artist-test-track-b-friends'].fields).toMatchObject({ bpm: '100.5', energy: '' });
+  });
+
+  it('skips tracks rekordbox has not analysed or whose key it cannot read', () => {
+    expect(skipped.map((s) => [s.trackId, s.reason])).toEqual([
+      ['4', 'not analysed: no BPM'],
+      ['5', 'key "Hm" not recognised'],
+    ]);
+  });
+});
+
+const track = (id: string, fields: Partial<ImportedTrack['fields']> = {}): ImportedTrack => ({
+  id,
+  trackId: '1',
+  fields: {
+    title: 'Test Track',
+    artist: 'Test Artist',
+    version: '',
+    bpm: '124',
+    key_camelot: '8A',
+    duration_sec: '300',
+    genre: 'Test House',
+    energy: '3',
+    ...fields,
+  },
+});
+
+describe('mergeImport', () => {
+  it('adds new tracks with owner fields blank and verified false', () => {
+    const { csv, report } = mergeImport('', [track('t1')], {});
+    const rows = readCatalogRows(csv);
+    expect(report.added).toEqual(['t1']);
+    expect(rows[0]).toMatchObject({ id: 't1', bpm: '124', verified: 'false', source: 'rekordbox', familiarity: '', vocal: '' });
+  });
+
+  it('updates fields that still hold the last imported value (stars changed in rekordbox)', () => {
+    const first = mergeImport('', [track('t1')], {});
+    const second = mergeImport(first.csv, [track('t1', { energy: '5' })], first.state);
+    expect(readCatalogRows(second.csv)[0].energy).toBe('5');
+    expect(second.report.updated).toEqual(['t1']);
+    expect(second.state.t1.energy).toBe('5');
+  });
+
+  it('keeps values the owner edited in the CSV', () => {
+    const first = mergeImport('', [track('t1')], {});
+    const edited = first.csv.replace(',Test House,', ',Owner Genre,');
+    const second = mergeImport(edited, [track('t1', { genre: 'Test Techno' })], first.state);
+    expect(readCatalogRows(second.csv)[0].genre).toBe('Owner Genre');
+    expect(second.report.keptEdits).toEqual([
+      { id: 't1', field: 'genre', csvValue: 'Owner Genre', rekordboxValue: 'Test Techno', why: 'owner edit' },
+    ]);
+  });
+
+  it('never changes BPM or key on verified rows', () => {
+    const first = mergeImport('', [track('t1')], {});
+    const verified = first.csv.replace(',false,rekordbox', ',true,rekordbox');
+    const second = mergeImport(verified, [track('t1', { bpm: '126', key_camelot: '9A', energy: '4' })], first.state);
+    const row = readCatalogRows(second.csv)[0];
+    expect(row).toMatchObject({ bpm: '124', key_camelot: '8A', energy: '4', verified: 'true' });
+    expect(second.report.keptEdits.map((k) => [k.field, k.why])).toEqual([
+      ['bpm', 'verified'],
+      ['key_camelot', 'verified'],
+    ]);
+  });
+
+  it('never touches owner-only columns or non-rekordbox rows', () => {
+    const first = mergeImport('', [track('t1')], {});
+    const rows = readCatalogRows(first.csv);
+    rows[0].familiarity = '5';
+    rows[0].notes = 'peak time, "big" one';
+    const owner = Object.fromEntries(COLUMNS.map((c) => [c, '']));
+    Object.assign(owner, { id: 'owner-row', title: 'Test Manual', source: 'owner', bpm: '99' });
+    const header = COLUMNS.join(',');
+    const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const csv = [header, ...[rows[0], owner].map((r) => COLUMNS.map((c) => esc(r[c])).join(','))].join('\n');
+    const second = mergeImport(csv, [track('t1', { energy: '4' })], first.state);
+    const out = readCatalogRows(second.csv);
+    expect(out[0]).toMatchObject({ familiarity: '5', notes: 'peak time, "big" one', energy: '4' });
+    expect(out[1]).toMatchObject({ id: 'owner-row', bpm: '99', source: 'owner' });
+  });
+
+  it('treats a pre-existing row with no import history as owner data', () => {
+    const header = COLUMNS.join(',');
+    const row = COLUMNS.map((c) => ({ id: 't1', bpm: '125', source: 'owner' } as Record<string, string>)[c] ?? '').join(',');
+    const { csv } = mergeImport(`${header}\n${row}`, [track('t1')], {});
+    expect(readCatalogRows(csv)[0]).toMatchObject({ bpm: '125', title: 'Test Track' });
+  });
+
+  it('reports rekordbox rows missing from a later export without deleting them', () => {
+    const first = mergeImport('', [track('t1'), track('t2')], {});
+    const second = mergeImport(first.csv, [track('t1')], first.state);
+    expect(second.report.missingFromExport).toEqual(['t2']);
+    expect(readCatalogRows(second.csv)).toHaveLength(2);
+  });
+
+  it('refuses to drop unknown columns', () => {
+    expect(() => mergeImport(`${COLUMNS.join(',')},extra\n`, [], {})).toThrow(/extra/);
+  });
+});
+
+describe('Import then validate', () => {
+  const { imported } = convertTracks(parseRekordboxXml(xml));
+  const { csv } = mergeImport('', imported, {});
+
+  it('holds back unrated and genre-less rows, and rows with unmapped genres', () => {
+    const r = validateCatalog(csv);
+    expect(r.errors).toEqual([]);
+    expect(r.tracks).toHaveLength(0);
+    expect(r.heldBack.length).toBe(imported.length);
+  });
+
+  it('fills genre family from the mapping, and a CSV value overrides it', () => {
+    const r = validateCatalog(csv, { genreFamilies: { 'Test Family House': ['test house'] } });
+    expect(r.errors).toEqual([]);
+    expect(r.tracks.map((t) => t.genre_family)).toEqual(['Test Family House', 'Test Family House', 'Test Family House']);
+    const unmapped = r.heldBack.filter((h) => h.unmappedGenre).map((h) => h.unmappedGenre);
+    expect(unmapped).toEqual(['Test Pop']);
+
+    const overridden = csv.replace(/Test House,,4/, 'Test House,Owner Family,4');
+    const r2 = validateCatalog(overridden, { genreFamilies: { 'Test Family House': ['Test House'] } });
+    expect(r2.tracks[0].genre_family).toBe('Owner Family');
+  });
+
+  it('rejects a mapping that lists one genre under two families', () => {
+    expect(genreFamilyLookup({ X: ['Test House'], Y: ['test house'] }).problems).toHaveLength(1);
+    expect(validateCatalog(csv, { genreFamilies: { X: ['A'], Y: ['A'] } }).errors[0].message).toContain('both');
+  });
+});
