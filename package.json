@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:catalog": "node scripts/build-catalog.mjs",
-    "enrich": "node scripts/enrich.mjs"
+    "enrich": "node scripts/enrich.mjs",
+    "import:rekordbox": "node scripts/import-rekordbox.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

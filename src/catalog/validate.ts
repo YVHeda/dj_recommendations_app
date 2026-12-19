@@ -4,8 +4,10 @@
 // can use. Every problem is reported with its spreadsheet row number and
 // column, so it can be fixed directly in the sheet. Nothing is guessed:
 //   - a missing title, artist, BPM or key is an error and stops the build;
-//   - a missing energy (star rating) or genre family holds the row back: it
-//     stays in the CSV but is left out of the app until it is filled in;
+//   - a missing energy (star rating), genre, or genre family holds the row
+//     back: it stays in the CSV but is left out of the app until filled in.
+//     A blank genre family is first looked up in the genre-family mapping
+//     (config/genre-families.json), so a value typed in the CSV overrides it;
 //   - a missing familiarity keeps the track out of the singalong pathway only;
 //   - vocal is optional and informational.
 //
@@ -41,6 +43,8 @@ export interface CatalogIssue {
   row: number;
   column?: Column;
   message: string;
+  /** For rows held back for want of a genre family: the genre that needs one. */
+  unmappedGenre?: string;
 }
 
 export interface CatalogResult {
@@ -61,11 +65,44 @@ const CAMELOT_PATTERN = /^(1[0-2]|[1-9])([AB])$/;
 const TRUE_WORDS = new Set(['true', 'yes', 'y', '1']);
 const FALSE_WORDS = new Set(['false', 'no', 'n', '0']);
 
-export function validateCatalog(csvText: string): CatalogResult {
+/** Family name -> the genre labels in it, e.g. { "House": ["Tech House", "Deep House"] }. */
+export type GenreFamilies = Record<string, string[]>;
+
+export interface ValidateOptions {
+  genreFamilies?: GenreFamilies;
+}
+
+/**
+ * Turns the mapping into a lookup from lowercase genre to family. Returns
+ * problems (a genre listed under two families) instead of guessing.
+ */
+export function genreFamilyLookup(families: GenreFamilies): { lookup: Map<string, string>; problems: string[] } {
+  const lookup = new Map<string, string>();
+  const problems: string[] = [];
+  for (const [family, genres] of Object.entries(families)) {
+    if (!Array.isArray(genres)) {
+      problems.push(`"${family}" must list its genres in [ ] brackets`);
+      continue;
+    }
+    for (const g of genres) {
+      const k = String(g).trim().toLowerCase();
+      const prior = lookup.get(k);
+      if (prior !== undefined && prior !== family) problems.push(`genre "${g}" is listed under both "${prior}" and "${family}"`);
+      else lookup.set(k, family);
+    }
+  }
+  return { lookup, problems };
+}
+
+export function validateCatalog(csvText: string, options: ValidateOptions = {}): CatalogResult {
   const errors: CatalogIssue[] = [];
   const warnings: CatalogIssue[] = [];
   const tracks: Track[] = [];
   const heldBack: CatalogIssue[] = [];
+  const { lookup: familyOf, problems } = genreFamilyLookup(options.genreFamilies ?? {});
+  if (problems.length > 0) {
+    return { tracks, warnings, heldBack, errors: problems.map((message) => ({ row: 0, message: `Genre-family mapping: ${message}` })) };
+  }
 
   let records;
   try {
@@ -179,8 +216,8 @@ export function validateCatalog(csvText: string): CatalogResult {
     let duration: number | null = null;
     if (get('duration_sec') !== '') duration = number('duration_sec', 1, 24 * 60 * 60, true);
 
-    const genre = required('genre');
-    const family = get('genre_family');
+    const genre = get('genre');
+    const family = get('genre_family') || familyOf.get(genre.toLowerCase()) || '';
     // Energy is the rekordbox star rating, 1 to 5. Empty or 0 means "not rated yet".
     const energy = get('energy') === '0' ? undefined : optionalNumber('energy', 1, 5, true);
     const familiarity = optionalNumber('familiarity', 1, 5, true);
@@ -197,15 +234,19 @@ export function validateCatalog(csvText: string): CatalogResult {
 
     const missingForApp = [
       energy === undefined ? 'energy (star rating)' : null,
-      family === '' ? 'genre_family' : null,
+      genre === '' ? 'genre' : family === '' ? 'genre_family' : null,
     ].filter((x) => x !== null);
     if (missingForApp.length > 0) {
-      heldBack.push({ row, message: `held back: no ${missingForApp.join(' or ')}` });
+      heldBack.push({
+        row,
+        message: `held back: no ${missingForApp.join(' or ')}`,
+        unmappedGenre: genre !== '' && family === '' ? genre : undefined,
+      });
       continue;
     }
 
     for (const c of ['genre', 'genre_family'] as const) {
-      const spelling = get(c);
+      const spelling = c === 'genre' ? genre : family;
       const seen = labelSpellings[c].get(spelling.toLowerCase());
       if (!seen) {
         labelSpellings[c].set(spelling.toLowerCase(), { spelling, row });
@@ -227,7 +268,7 @@ export function validateCatalog(csvText: string): CatalogResult {
       bpm_half_double_ok: halfDouble!,
       key_camelot: key!,
       duration_sec: duration,
-      genre: genre!,
+      genre,
       genre_family: family,
       energy: energy!,
       vocal: vocal ?? null,

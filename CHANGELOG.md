@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Added
+- rekordbox importer: `npm run import:rekordbox -- <export.xml> [--dry-run]` merges a rekordbox collection export into `data/catalog.csv`. Keys are converted to Camelot (classic or alphanumeric notation), star ratings become energy 1 to 5, each version gets its own row. Tracks with no BPM or an unreadable key are skipped and listed.
+- Safe re-import: `data/rekordbox-import-state.json` records what the importer last wrote, so values the owner edited in the CSV are kept. BPM and key on verified rows are never changed. Owner-only columns are never touched. Tracks gone from rekordbox are reported, not deleted.
+- Genre-family mapping (`config/genre-families.json`, empty until the owner fills it) applied at build time to rows with a blank `genre_family`. `build:catalog` lists the genres that still need a family.
+- 35 importer tests on a synthetic rekordbox export (116 total).
+
+### Changed
+- A blank `genre` now holds a row back instead of failing the build (rekordbox often has no genre).
+
 ### Changed (owner decisions, Dec 2026, overriding the original SPEC)
 - Energy is the rekordbox star rating, 1 to 5 (was 1 to 10). Pathway energy ranges halved: energy up +0.5 to +1, maintain 0, pull back -1 to -0.5, singalong +/-0.5, genre switch +/-1. With whole-star ratings each pathway allows one energy step, so energy no longer ranks tracks within a pathway.
 - Vocal is optional and no pathway requires it. Singalong qualifies on familiarity 4 or more, and its score is familiarity / 5.

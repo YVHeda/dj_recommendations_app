@@ -7,3 +7,5 @@ dist/
 .DS_Store
 public/catalog.json
 public/sample-catalog.json
+# rekordbox exports contain file paths from your computer
+data/*.xml
