@@ -8,3 +8,15 @@ export { parseRekordboxXml, convertTracks, toCamelot, ratingToStars, slugify, RE
 export type { RekordboxTrack, ImportedTrack, SkippedTrack, RekordboxField } from './rekordbox.ts';
 export { mergeImport, readCatalogRows, toCsv } from './merge.ts';
 export type { ImportState, MergeReport, MergeResult, KeptEdit } from './merge.ts';
+export {
+  parseFamiliarityConfig,
+  listenersToFamiliarity,
+  cleanTitle,
+  artistCandidates,
+  parseTrackInfo,
+  matchQuality,
+  applySuggestions,
+  LastfmError,
+  SUGGESTION_COLUMNS,
+} from './familiarity.ts';
+export type { FamiliarityConfig, LastfmTrack, MatchQuality, SuggestionRow, ApplyReport } from './familiarity.ts';

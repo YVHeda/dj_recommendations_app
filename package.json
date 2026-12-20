@@ -10,7 +10,9 @@
     "test": "vitest run",
     "build:catalog": "node scripts/build-catalog.mjs",
     "enrich": "node scripts/enrich.mjs",
-    "import:rekordbox": "node scripts/import-rekordbox.mjs"
+    "import:rekordbox": "node scripts/import-rekordbox.mjs",
+    "familiarity:suggest": "node --env-file-if-exists=.env scripts/familiarity.mjs suggest",
+    "familiarity:apply": "node scripts/familiarity.mjs apply"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

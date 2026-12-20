@@ -46,3 +46,12 @@ Requires Node 22.18 or later (the build script runs TypeScript directly).
 4. `npm run build:catalog`. Rows with no star rating, genre or genre family are held back from the app and listed, with the genres that still need a family.
 
 Re-importing is safe: a value you changed in the CSV is kept, BPM and key on rows marked `verified` are never changed, and owner-only columns (familiarity, vocal, half/double, notes) are never touched. `data/rekordbox-import-state.json` records what the last import wrote so the importer can tell your edits apart; commit it with the CSV. The XML export itself is gitignored because it contains file paths from your computer.
+
+## Familiarity from Last.fm
+Singalong needs familiarity (1 to 5). It is suggested from Last.fm listener counts and only reaches the catalog once you accept it.
+1. Get a free API key at https://www.last.fm/api/account/create. Copy `.env.example` to `.env` and fill in `LASTFM_API_KEY`. `.env` is gitignored and the app never sees the key.
+2. `npm run familiarity:suggest` looks up every track with no familiarity (`-- --limit 50` for a trial run) and writes `data/familiarity-suggestions.csv`. Doubtful matches (`check`: Last.fm changed the artist or title) are listed first.
+3. Edit any `suggested` value you disagree with. Then either type `y` in `accept` for the rows you want and run `npm run familiarity:apply`, or type `n` on the rows you reject and run `npm run familiarity:apply -- --all`.
+4. `npm run build:catalog`.
+
+A familiarity already in the catalog is never replaced. Lookups are cached in `data/lastfm-cache.json` (gitignored), so later runs only ask about new tracks. Listener thresholds for each level are in `config/familiarity.json`. Listener data from [Last.fm](https://www.last.fm).
