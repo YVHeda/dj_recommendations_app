@@ -51,6 +51,7 @@ for (const { input, output, required, useMapping } of CATALOGS) {
   const { tracks, errors, warnings, heldBack } = validateCatalog(readFileSync(inPath, 'utf8'), {
     genreFamilies: useMapping ? genreConfig.families : {},
     umbrellaGenres: genreConfig.umbrellaGenres,
+    excludedGenres: genreConfig.excludedGenres,
   });
   for (const w of warnings) console.warn(`${input}: warning: ${formatIssue(w)}`);
 

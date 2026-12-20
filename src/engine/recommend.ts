@@ -19,7 +19,7 @@ import defaultScoring from '../../config/scoring.json';
 import { bpmScore, effectiveBpmDistance } from './bpm';
 import { isKeyAllowed, keyRelationship, relationshipLabel } from './camelot';
 import { energyScore, isEnergyInRange } from './energy';
-import { formatGenres, sharedLabels } from './genres';
+import { displayGenres, formatGenres, matchGenres, sharedLabels } from './genres';
 import type {
   EngineSettings,
   FilterStage,
@@ -47,13 +47,15 @@ export interface RecommendOptions {
 }
 
 // A track can have several genres (and so several families). Labels compare
-// ignoring capitals. "Same genre" means at least one genre in common; a genre
+// ignoring capitals. Umbrella genres (EDM, Throwback) are left out of matching
+// unless a track has nothing else, so Tech House and Dubstep are not "the same
+// genre" just because both are EDM. "Same genre" means at least one genre in common; a genre
 // switch means no family in common, so an "EDM, Tech House" track is never a
 // switch away from a House track if Tech House belongs to the House family.
 function passesGenreRule(current: Track, candidate: Track, rule: PathwayConfig['genreRule']): boolean {
   switch (rule) {
     case 'same_genre':
-      return sharedLabels(current.genres, candidate.genres).length > 0;
+      return sharedLabels(matchGenres(current), matchGenres(candidate)).length > 0;
     case 'same_family':
       return sharedLabels(current.genre_families, candidate.genre_families).length > 0;
     case 'different_family':
@@ -185,13 +187,14 @@ function pathwayReason(current: Track, t: Track, pathway: PathwayConfig): string
   }
   switch (pathway.genreRule) {
     case 'different_family':
-      return `Genre switch: ${formatGenres(current.genre_families)} to ${formatGenres(t.genre_families)} (${formatGenres(t.genres)})`;
+      return `Genre switch: ${formatGenres(current.genre_families)} to ${formatGenres(t.genre_families)} (${displayGenres(t)})`;
     case 'same_family':
-      return `Genre family: shared (${formatGenres(sharedLabels(current.genre_families, t.genre_families))}), genres ${formatGenres(t.genres)}`;
+      return `Genre family: shared (${formatGenres(sharedLabels(current.genre_families, t.genre_families))}), genres ${displayGenres(t)}`;
     case 'same_genre': {
-      const shared = sharedLabels(current.genres, t.genres);
-      const all = formatGenres(t.genres);
-      return shared.length === t.genres.length ? `Genre: same (${all})` : `Genre: shares ${formatGenres(shared)} (${all})`;
+      const mine = matchGenres(t);
+      const shared = sharedLabels(matchGenres(current), mine);
+      const all = displayGenres(t);
+      return shared.length === mine.length ? `Genre: same (${all})` : `Genre: shares ${formatGenres(shared)} (${all})`;
     }
   }
 }
@@ -232,7 +235,7 @@ function buildHint(
         ? `a genre family other than ${formatGenres(current.genre_families)}`
         : pathway.genreRule === 'same_family'
           ? `a shared genre family (${formatGenres(current.genre_families)})`
-          : `a shared genre (${formatGenres(current.genres)})`,
+          : `a shared genre (${formatGenres(matchGenres(current))})`,
     energy: `an energy change of ${signed(e.min)} to ${signed(e.max)}`,
     singalong: `a familiarity of ${pathway.minFamiliarity ?? 1} or more`,
     bpm: `a BPM within ${fmt(tolerance)}`,

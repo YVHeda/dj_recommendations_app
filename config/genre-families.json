@@ -1,4 +1,24 @@
 {
-  "families": {},
-  "umbrellaGenres": ["EDM"]
+  "families": {
+    "House": [
+      "House", "Tech House", "Deep House", "Deep Tech", "Bass House", "Future House",
+      "Melodic House", "Tropical House", "Afro House", "Minimal", "Nu Disco",
+      "Indie Dance", "UK Garage"
+    ],
+    "Mainstage": ["Progressive House", "Big Room", "Electro House"],
+    "Techno & Trance": ["Techno", "Melodic Techno", "Hard Techno", "Trance", "Psytrance"],
+    "Hard Dance": ["Hardstyle", "Hardcore"],
+    "Bass": [
+      "Dubstep", "Melodic Dubstep", "Trap", "Future Bass", "Drum & Bass",
+      "Liquid Drum & Bass", "Midtempo", "Breaks"
+    ],
+    "Pop": ["Pop", "Dance Pop", "K-Pop"],
+    "Hip-Hop & R&B": ["Hip-Hop", "R&B"],
+    "Desi": ["Bollywood", "Punjabi"],
+    "Latin & Caribbean": ["Reggaeton", "Latin", "Moombahton", "Dancehall", "Afrobeats"],
+    "Rock": ["Rock"],
+    "Downtempo": ["Downtempo"]
+  },
+  "umbrellaGenres": ["EDM", "Throwback"],
+  "excludedGenres": ["Sample"]
 }

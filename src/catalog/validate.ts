@@ -19,7 +19,7 @@
 
 import type { Track } from '../engine/types.ts';
 import { parseCsv } from './csv.ts';
-import { orderGenres, splitGenres } from '../engine/genres.ts';
+import { separateUmbrellas, splitGenres } from '../engine/genres.ts';
 
 export const COLUMNS = [
   'id',
@@ -74,8 +74,10 @@ export type GenreFamilies = Record<string, string[]>;
 
 export interface ValidateOptions {
   genreFamilies?: GenreFamilies;
-  /** Broad genres (such as "EDM") listed after the specific ones, so "EDM/Tech House" shows as "Tech House, EDM". */
+  /** Broad labels (such as "EDM", "Throwback"): shown after the specific genres and not used for matching. */
   umbrellaGenres?: string[];
+  /** Genres that never belong in the app (such as "Sample" for sampler one-shots). Rows with them are held back. */
+  excludedGenres?: string[];
 }
 
 /**
@@ -106,6 +108,7 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
   const tracks: Track[] = [];
   const heldBack: CatalogIssue[] = [];
   const { lookup: familyOf, problems } = genreFamilyLookup(options.genreFamilies ?? {});
+  const excludedSet = new Set((options.excludedGenres ?? []).map((g) => g.trim().toLowerCase()));
   if (problems.length > 0) {
     return { tracks, warnings, heldBack, errors: problems.map((message) => ({ row: 0, message: `Genre-family mapping: ${message}` })) };
   }
@@ -222,15 +225,20 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
     let duration: number | null = null;
     if (get('duration_sec') !== '') duration = number('duration_sec', 1, 24 * 60 * 60, true);
 
-    const genres = orderGenres(splitGenres(get('genre')), options.umbrellaGenres ?? []);
+    const allGenres = splitGenres(get('genre'));
+    const { specific, umbrella } = separateUmbrellas(allGenres, options.umbrellaGenres ?? []);
+    // Families come from the genres used for matching: the specific ones, or
+    // the umbrella ones if there is nothing else. Umbrellas need no family.
+    const forFamilies = specific.length > 0 ? specific : umbrella;
+    const excluded = allGenres.filter((g) => excludedSet.has(g.toLowerCase()));
     const typedFamilies = splitGenres(get('genre_family'));
-    const unmapped = typedFamilies.length > 0 ? [] : genres.filter((g) => !familyOf.has(g.toLowerCase()));
+    const unmapped = typedFamilies.length > 0 ? [] : forFamilies.filter((g) => !familyOf.has(g.toLowerCase()));
     const families =
       typedFamilies.length > 0
         ? typedFamilies
         : unmapped.length > 0
           ? []
-          : [...new Set(genres.map((g) => familyOf.get(g.toLowerCase())!))];
+          : [...new Set(forFamilies.map((g) => familyOf.get(g.toLowerCase())!))];
     // Energy is the rekordbox star rating, 1 to 5. Empty or 0 means "not rated yet".
     const energy = get('energy') === '0' ? undefined : optionalNumber('energy', 1, 5, true);
     const familiarity = optionalNumber('familiarity', 1, 5, true);
@@ -245,9 +253,14 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
       continue;
     }
 
+    if (excluded.length > 0) {
+      heldBack.push({ row, message: `held back: excluded genre (${excluded.join(', ')})` });
+      continue;
+    }
+
     const missingForApp = [
       energy === undefined ? 'energy (star rating)' : null,
-      genres.length === 0 ? 'genre' : families.length === 0 ? 'genre_family' : null,
+      allGenres.length === 0 ? 'genre' : families.length === 0 ? 'genre_family' : null,
     ].filter((x) => x !== null);
     if (missingForApp.length > 0) {
       heldBack.push({
@@ -258,7 +271,7 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
       continue;
     }
 
-    for (const [c, labels] of [['genre', genres], ['genre_family', families]] as const) {
+    for (const [c, labels] of [['genre', allGenres], ['genre_family', families]] as const) {
       for (const spelling of labels) {
         const seen = labelSpellings[c].get(spelling.toLowerCase());
         if (!seen) {
@@ -282,7 +295,8 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
       bpm_half_double_ok: halfDouble!,
       key_camelot: key!,
       duration_sec: duration,
-      genres,
+      genres: specific,
+      umbrella_genres: umbrella,
       genre_families: families,
       energy: energy!,
       vocal: vocal ?? null,
