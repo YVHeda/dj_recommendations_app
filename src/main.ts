@@ -1,5 +1,10 @@
-// M0 placeholder. The real UI arrives in milestone M3 (see SPEC.md section 8).
-const app = document.querySelector<HTMLDivElement>('#app');
-if (app) {
-  app.textContent = 'Next Track: scaffold only. Recommendations coming in a later milestone.';
+// Entry point: loads the styles and starts the app (milestone M3).
+import './ui/styles.css';
+import { startApp } from './ui/app';
+
+const root = document.querySelector<HTMLElement>('#app');
+if (root) {
+  startApp(root).catch((e: unknown) => {
+    root.textContent = `The app could not start: ${e instanceof Error ? e.message : String(e)}. Reload the page to try again.`;
+  });
 }
