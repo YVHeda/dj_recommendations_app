@@ -31,19 +31,27 @@ function read<T>(key: string): T | null {
   }
 }
 
-function write(key: string, value: unknown): void {
+/** Returns false if the browser refused (storage full or blocked, e.g. private mode). */
+function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Storage full or blocked (private mode): the app still works for this visit.
+    // The app still works for this visit.
+    return false;
   }
+}
+
+function sessionKey(source: UiSettings['catalogSource']): string {
+  return source === 'demo' ? `${KEYS.session}.demo` : KEYS.session;
 }
 
 export const store = {
   loadSettings: (): UiSettings => sanitizeSettings(read(KEYS.settings)),
   saveSettings: (s: UiSettings) => write(KEYS.settings, s),
-  loadSession: (): unknown => read(KEYS.session),
-  saveSession: (s: unknown) => write(KEYS.session, s),
+  // Each catalog keeps its own set, so a look at the demo does not wipe a real set.
+  loadSession: (source: UiSettings['catalogSource']): unknown => read(sessionKey(source)),
+  saveSession: (source: UiSettings['catalogSource'], s: unknown) => write(sessionKey(source), s),
   importedCatalog: (): Track[] | null => read<Track[]>(KEYS.imported),
   clearImported: () => localStorage.removeItem(KEYS.imported),
   customTracks: (): Track[] => read<Track[]>(KEYS.custom) ?? [],
@@ -79,15 +87,19 @@ export async function loadCatalog(source: UiSettings['catalogSource']): Promise<
   return { tracks: [...demo, ...custom], origin: source === 'mine' ? 'Demo (no catalog found)' : 'Demo tracks, not real songs' };
 }
 
-/** Checks a CSV picked on the device with the same rules as the build, and keeps it if it has no errors. */
-export function importCsv(text: string): CatalogResult {
+/**
+ * Checks a CSV picked on the device with the same rules as the build, and
+ * keeps it if it has no errors. `saved` is false if the browser had no room
+ * to keep it, in which case nothing changes.
+ */
+export function importCsv(text: string): CatalogResult & { saved: boolean } {
   const result = validateCatalog(text, {
     genreFamilies: genreConfig.families,
     umbrellaGenres: genreConfig.umbrellaGenres,
     excludedGenres: genreConfig.excludedGenres,
   });
-  if (result.errors.length === 0 && result.tracks.length > 0) write(KEYS.imported, result.tracks);
-  return result;
+  const usable = result.errors.length === 0 && result.tracks.length > 0;
+  return { ...result, saved: usable && write(KEYS.imported, result.tracks) };
 }
 
 export interface ManualTrackInput {

@@ -103,16 +103,19 @@ export class LastfmError extends Error {
   }
 }
 
+// Letters and digits in any script are kept, so Hindi or Korean names are
+// compared on their own characters instead of all becoming "".
 function norm(s: string): string {
   return s
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
-export type MatchQuality = 'same' | 'close' | 'check' | 'not found';
+/** "lookup failed": Last.fm could not be reached; the next run asks again. */
+export type MatchQuality = 'same' | 'close' | 'check' | 'not found' | 'lookup failed';
 
 /**
  * How well Last.fm's answer agrees with our track.
@@ -120,9 +123,17 @@ export type MatchQuality = 'same' | 'close' | 'check' | 'not found';
  *   close: one contains the other on both, for example an extra "feat." credit.
  *   check: Last.fm corrected the name to something different. Look before accepting.
  */
-export function matchQuality(ours: { artist: string; title: string }, theirs: LastfmTrack | null): MatchQuality {
+// A match found with only the first artist ("Chapter" for "Chapter & Verse")
+// is always graded check: the shorter name can belong to someone else.
+export function matchQuality(
+  ours: { artist: string; title: string },
+  theirs: LastfmTrack | null,
+  options: { usedFallbackArtist?: boolean } = {},
+): MatchQuality {
   if (!theirs) return 'not found';
+  if (options.usedFallbackArtist) return 'check';
   const [oa, ot, ta, tt] = [norm(ours.artist), norm(cleanTitle(ours.title)), norm(theirs.artist), norm(cleanTitle(theirs.title))];
+  if ([oa, ot, ta, tt].some((x) => x === '')) return 'check';
   if (oa === ta && ot === tt) return 'same';
   const contains = (a: string, b: string) => a !== '' && b !== '' && (a.includes(b) || b.includes(a));
   return contains(oa, ta) && contains(ot, tt) ? 'close' : 'check';
@@ -141,6 +152,34 @@ export const SUGGESTION_COLUMNS = [
 ] as const;
 
 export type SuggestionRow = Record<(typeof SUGGESTION_COLUMNS)[number], string>;
+
+/**
+ * Keeps the owner's review when the suggestions file is written again.
+ * For every id already in the old file, its accept mark is carried over, and
+ * so is its suggested value if the owner changed it (it no longer matches
+ * what the thresholds give for the listeners in that row).
+ */
+export function carryOverReview(rows: SuggestionRow[], previousCsv: string, config: FamiliarityConfig): number {
+  const records = previousCsv.trim() === '' ? [] : parseCsv(previousCsv);
+  const header = records[0]?.fields.map((h) => h.trim().toLowerCase()) ?? [];
+  const old = new Map<string, Record<string, string>>();
+  for (const r of records.slice(1)) {
+    const row = Object.fromEntries(header.map((h, i) => [h, (r.fields[i] ?? '').trim()]));
+    if (row.id) old.set(row.id, row);
+  }
+  let kept = 0;
+  for (const row of rows) {
+    const prev = old.get(row.id);
+    if (!prev) continue;
+    const listeners = Number(prev.listeners);
+    const generated = prev.listeners !== '' && Number.isFinite(listeners) ? String(listenersToFamiliarity(listeners, config)) : '';
+    const edited = (prev.suggested ?? '') !== generated;
+    if (edited) row.suggested = prev.suggested ?? '';
+    if (prev.accept) row.accept = prev.accept;
+    if (edited || prev.accept) kept++;
+  }
+  return kept;
+}
 
 const YES = new Set(['y', 'yes', 'true', '1']);
 const NO = new Set(['n', 'no', 'false', '0']);

@@ -18,7 +18,15 @@ import { parseCsv } from './csv.ts';
 import { COLUMNS } from './validate.ts';
 import { REKORDBOX_FIELDS, type ImportedTrack, type RekordboxField } from './rekordbox.ts';
 
-export type ImportState = Record<string, Partial<Record<RekordboxField, string>>>;
+/** Per catalog id: what the last import wrote, and the rekordbox TrackID it came from. */
+export type ImportState = Record<string, Partial<Record<RekordboxField, string>> & { trackId?: string }>;
+
+/** rekordbox TrackID -> catalog id, for convertTracks to keep ids stable. */
+export function knownTrackIds(state: ImportState): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [id, entry] of Object.entries(state)) if (entry.trackId) out.set(entry.trackId, id);
+  return out;
+}
 
 export interface KeptEdit {
   id: string;
@@ -90,14 +98,14 @@ export function mergeImport(existingCsv: string, imported: ImportedTrack[], prev
       fresh.source = 'rekordbox';
       rows.push(fresh);
       byId.set(track.id, fresh);
-      state[track.id] = { ...track.fields };
+      state[track.id] = { ...track.fields, trackId: track.trackId };
       report.added.push(track.id);
       continue;
     }
 
     const last = previous[track.id] ?? {};
     const verified = TRUE_WORDS.has((row.verified ?? '').trim().toLowerCase());
-    const written: Partial<Record<RekordboxField, string>> = { ...last };
+    const written: ImportState[string] = { ...last, trackId: track.trackId };
     let changed = false;
 
     for (const field of REKORDBOX_FIELDS) {

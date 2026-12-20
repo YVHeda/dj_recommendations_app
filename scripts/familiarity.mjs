@@ -24,6 +24,7 @@ import {
   LastfmError,
   SUGGESTION_COLUMNS,
   applySuggestions,
+  carryOverReview,
   artistCandidates,
   cleanTitle,
   listenersToFamiliarity,
@@ -39,6 +40,9 @@ const csvPath = join(root, 'data/catalog.csv');
 const suggestionsPath = join(root, 'data/familiarity-suggestions.csv');
 const cachePath = join(root, 'data/lastfm-cache.json');
 const configPath = join(root, 'config/familiarity.json');
+
+// Returned by lookup() when Last.fm could not answer (network, rate limit).
+const FAILED = Symbol('lookup failed');
 
 const [command, ...args] = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -79,17 +83,28 @@ async function suggest() {
   for (const [i, row] of todo.entries()) {
     const title = cleanTitle(row.title);
     let found = null;
-    for (const artist of artistCandidates(row.artist)) {
+    let failed = false;
+    let usedFallbackArtist = false;
+    for (const [n, artist] of artistCandidates(row.artist).entries()) {
       const cacheKey = `${artist} | ${title}`;
       if (!(cacheKey in cache)) {
-        cache[cacheKey] = await lookup(key, artist, title);
+        const answer = await lookup(key, artist, title);
         calls++;
+        // A failed call is not cached, so the next run asks again.
+        if (answer === FAILED) {
+          failed = true;
+          break;
+        }
+        cache[cacheKey] = answer;
         if (calls % 50 === 0) saveCache(cache);
       }
       found = cache[cacheKey];
-      if (found) break;
+      if (found) {
+        usedFallbackArtist = n > 0;
+        break;
+      }
     }
-    const match = matchQuality(row, found);
+    const match = failed && !found ? 'lookup failed' : matchQuality(row, found, { usedFallbackArtist });
     out.push({
       id: row.id,
       artist: row.artist,
@@ -104,16 +119,18 @@ async function suggest() {
     if ((i + 1) % 100 === 0) console.log(`  ${i + 1} of ${todo.length}`);
   }
   saveCache(cache);
+  const keptReview = existsSync(suggestionsPath) ? carryOverReview(out, readFileSync(suggestionsPath, 'utf8'), config) : 0;
 
   // Doubtful matches first, so they get your attention before you tire.
-  const order = { check: 0, close: 1, same: 2, 'not found': 3 };
+  const order = { check: 0, close: 1, same: 2, 'not found': 3, 'lookup failed': 4 };
   out.sort((a, b) => order[a.match] - order[b.match] || Number(b.listeners) - Number(a.listeners));
   const csv = [SUGGESTION_COLUMNS.join(','), ...out.map((r) => SUGGESTION_COLUMNS.map((c) => field(r[c])).join(','))];
   writeFileSync(suggestionsPath, csv.join('\n') + '\n');
 
   const count = (fn) => out.filter(fn).length;
   console.log(`\nWrote ${out.length} suggestion(s) to data/familiarity-suggestions.csv (${calls} Last.fm call(s)).`);
-  console.log(`  match: ${['same', 'close', 'check', 'not found'].map((m) => `${m} ${count((r) => r.match === m)}`).join(', ')}`);
+  if (keptReview > 0) console.log(`  kept your accept marks and edits on ${keptReview} row(s) from the previous file.`);
+  console.log(`  match: ${['same', 'close', 'check', 'not found', 'lookup failed'].map((m) => `${m} ${count((r) => r.match === m)}`).join(', ')}`);
   console.log(`  suggested: ${[5, 4, 3, 2, 1].map((f) => `${f}: ${count((r) => r.suggested === String(f))}`).join(', ')}`);
   console.log('\nNext: open the file, fix any suggestion you disagree with, and either type y in');
   console.log('"accept" for the rows you want, or n for the ones you reject and run with --all.');
@@ -135,8 +152,8 @@ async function lookup(key, artist, title) {
         process.exit(1);
       }
       if (attempt >= 4) {
-        console.error(`  gave up on "${artist} - ${title}": ${e.message}`);
-        return null;
+        console.error(`  gave up on "${artist} - ${title}" for now: ${e.message}`);
+        return FAILED;
       }
       await sleep(1000 * 2 ** attempt);
     }
