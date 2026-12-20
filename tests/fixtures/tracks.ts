@@ -18,6 +18,7 @@ export function makeTrack(overrides: Partial<Track> = {}): Track {
     key_camelot: '8A',
     duration_sec: 300,
     genres: ['Test Genre One'],
+    umbrella_genres: [],
     genre_families: ['Test Family X'],
     energy: 3,
     vocal: false,

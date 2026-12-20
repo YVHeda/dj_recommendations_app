@@ -22,15 +22,34 @@ export function formatGenres(labels: string[]): string {
 }
 
 /**
- * Puts specific genres first and umbrella genres (broad labels such as "EDM")
- * last, so ["EDM", "Tech House"] shows as "Tech House, EDM". The order is
- * otherwise kept as written.
+ * Splits labels into specific genres and umbrella genres (broad labels such
+ * as "EDM" or "Throwback"), keeping the written order within each group.
  */
-export function orderGenres(labels: string[], umbrellaGenres: string[]): string[] {
-  const umbrella = new Set(umbrellaGenres.map((u) => u.trim().toLowerCase()));
-  const specific = labels.filter((l) => !umbrella.has(l.toLowerCase()));
-  const broad = labels.filter((l) => umbrella.has(l.toLowerCase()));
-  return [...specific, ...broad];
+export function separateUmbrellas(labels: string[], umbrellaGenres: string[]): { specific: string[]; umbrella: string[] } {
+  const set = new Set(umbrellaGenres.map((u) => u.trim().toLowerCase()));
+  return {
+    specific: labels.filter((l) => !set.has(l.toLowerCase())),
+    umbrella: labels.filter((l) => set.has(l.toLowerCase())),
+  };
+}
+
+interface HasGenres {
+  genres: string[];
+  umbrella_genres: string[];
+}
+
+/**
+ * The genres used for matching: the specific ones, so two "EDM" tracks are
+ * not the same genre just for being EDM. A track with only umbrella genres
+ * falls back to those.
+ */
+export function matchGenres(t: HasGenres): string[] {
+  return t.genres.length > 0 ? t.genres : t.umbrella_genres;
+}
+
+/** How the app shows a track's genres: specific first, then umbrellas. "Tech House, EDM, Throwback". */
+export function displayGenres(t: HasGenres): string {
+  return formatGenres([...t.genres, ...t.umbrella_genres]);
 }
 
 /** Labels found in both lists, ignoring capitals, in the order of `b`. */

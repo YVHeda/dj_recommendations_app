@@ -15,8 +15,16 @@ export interface Track {
   key_camelot: string;
   /** Length in seconds, or null if not recorded. */
   duration_sec: number | null;
-  /** One or more genre labels, e.g. ["EDM", "Tech House"]. Never empty. */
+  /**
+   * Specific genre labels, e.g. ["Tech House"]. Used for genre matching.
+   * May be empty when a track only has umbrella genres.
+   */
   genres: string[];
+  /**
+   * Broad labels such as "EDM" or "Throwback" (listed in config/genre-families.json).
+   * Shown after the specific genres, and used for matching only when a track has no specific genre.
+   */
+  umbrella_genres: string[];
   /** Coarser groupings used by the genre-switch pathway, one or more. Never empty. */
   genre_families: string[];
   /** 1 to 5, the rekordbox star rating. */

@@ -5,6 +5,15 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- The owner's real catalog: `data/catalog.csv` imported from rekordbox (1,453 tracks read, 1,398 imported, 55 skipped for no artist, no BPM or no key). 1,373 tracks published to `public/catalog.json`; 25 held back (7 sampler one-shots, 8 with no star rating, 10 tagged only `Other`). All unverified.
+- Draft genre-family mapping in `config/genre-families.json` covering the library's 48 genre labels in 11 families, for the owner to review.
+- `Throwback` added as an umbrella genre alongside `EDM`. `excludedGenres` (`Sample`) keeps sampler one-shots out.
+- `tests/real-catalog.test.ts`: checks every pathway rule for every track in the real catalog.
+
+### Changed
+- Umbrella genres are ignored for matching: tracks match on their specific genres, and fall back to umbrella genres only when they have nothing else. `Track` now has `genres` (specific) and `umbrella_genres`; `displayGenres` shows both, specific first. Umbrella genres need no family.
+
+### Added
 - Multiple genres per track. A genre cell such as `EDM/Tech House`, `EDM, Tech House` or `EDM; Tech House` is two genres. The rekordbox importer splits on `/`, `,` and `;` and writes `EDM, Tech House`; the app shows genres the same way (`formatGenres`).
 - Each genre maps to its family, so a two-genre track can belong to two families. If any of a track's genres has no family in `config/genre-families.json`, the row is held back and the genre is listed by `build:catalog`.
 - Pathway rules on genre lists: same genre means at least one genre in common; genre switch means no family in common. Reasons name the shared genre, e.g. `Genre: shares Tech House (EDM, Tech House)`.

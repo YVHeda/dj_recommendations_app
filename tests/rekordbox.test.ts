@@ -13,7 +13,7 @@ import {
   parseGenreConfig,
   type ImportedTrack,
 } from '../src/catalog/index.ts';
-import { formatGenres, orderGenres } from '../src/engine';
+import { displayGenres, recommend, separateUmbrellas } from '../src/engine';
 import shippedConfig from '../config/genre-families.json';
 import xml from './fixtures/rekordbox-synthetic.xml?raw';
 
@@ -257,19 +257,57 @@ describe('Umbrella genres', () => {
   const { csv } = mergeImport('', convertTracks(parseRekordboxXml(multi)).imported, {});
   const families = { 'Test Family EDM': ['EDM'], 'Test Family House': ['Tech House'] };
 
-  it('lists the specific genre first and the umbrella genre last', () => {
+  it('shows the specific genre first and the umbrella genre last', () => {
     const r = validateCatalog(csv, { genreFamilies: families, umbrellaGenres: ['edm'] });
-    expect(r.tracks[0].genres).toEqual(['Tech House', 'EDM']);
-    expect(formatGenres(r.tracks[0].genres)).toBe('Tech House, EDM');
+    expect(r.tracks[0]).toMatchObject({ genres: ['Tech House'], umbrella_genres: ['EDM'] });
+    expect(displayGenres(r.tracks[0])).toBe('Tech House, EDM');
   });
 
-  it('keeps the written order when no umbrella genres are set', () => {
+  it('umbrella genres need no family', () => {
+    const r = validateCatalog(csv, { genreFamilies: { 'Test Family House': ['Tech House'] }, umbrellaGenres: ['EDM'] });
+    expect(r.tracks[0].genre_families).toEqual(['Test Family House']);
+  });
+
+  it('treats everything as specific when no umbrella genres are set', () => {
     expect(validateCatalog(csv, { genreFamilies: families }).tracks[0].genres).toEqual(['EDM', 'Tech House']);
   });
 
-  it('orderGenres leaves single and all-umbrella lists alone', () => {
-    expect(orderGenres(['EDM'], ['EDM'])).toEqual(['EDM']);
-    expect(orderGenres(['EDM', 'Pop'], ['EDM', 'Pop'])).toEqual(['EDM', 'Pop']);
+  it('separateUmbrellas keeps the written order in each group', () => {
+    expect(separateUmbrellas(['Throwback', 'Pop', 'EDM', 'Trap'], ['EDM', 'Throwback'])).toEqual({
+      specific: ['Pop', 'Trap'],
+      umbrella: ['Throwback', 'EDM'],
+    });
+  });
+
+  it('holds back excluded genres without listing them as unmapped', () => {
+    const sample = csv.replace('"EDM, Tech House"', 'Sample');
+    const r = validateCatalog(sample, { genreFamilies: families, excludedGenres: ['Sample'] });
+    expect(r.tracks).toHaveLength(0);
+    expect(r.heldBack[0].message).toContain('excluded genre (Sample)');
+    expect(r.heldBack[0].unmappedGenres).toBeUndefined();
+  });
+});
+
+describe('Umbrella genres in matching', () => {
+  const t = (id: string, genres: string[], umbrella: string[], families: string[]) => ({
+    id, title: `Test ${id}`, artist: 'Test Artist', version: '', bpm: 124, bpm_half_double_ok: false,
+    key_camelot: '8A', duration_sec: null, genres, umbrella_genres: umbrella, genre_families: families,
+    energy: 3, vocal: null, familiarity: 4, verified: true, source: 'synthetic',
+  });
+  const techHouse = t('tech', ['Test Tech House'], ['EDM'], ['Test House']);
+  const dubstep = t('dub', ['Test Dubstep'], ['EDM'], ['Test Bass']);
+  const techHouse2 = t('tech2', ['Test Tech House'], ['EDM', 'Throwback'], ['Test House']);
+  const onlyEdm = t('edm', [], ['EDM'], ['Test EDM']);
+
+  it('two EDM tracks with different specific genres are not the same genre', () => {
+    const r = recommend(techHouse, [techHouse, dubstep, techHouse2], 'maintain_pace');
+    expect(r.recommendations.map((x) => x.track.id)).toEqual(['tech2']);
+    expect(r.recommendations[0].reasons).toContain('Genre: same (Test Tech House, EDM, Throwback)');
+  });
+
+  it('a track with only umbrella genres matches on those', () => {
+    const edm2 = t('edm2', [], ['EDM'], ['Test EDM']);
+    expect(recommend(onlyEdm, [onlyEdm, edm2, techHouse], 'maintain_pace').recommendations.map((x) => x.track.id)).toEqual(['edm2']);
   });
 });
 
@@ -278,6 +316,7 @@ describe('Genre config file', () => {
     expect(parseGenreConfig({ families: { House: ['Tech House'] }, umbrellaGenres: ['EDM'] })).toEqual({
       families: { House: ['Tech House'] },
       umbrellaGenres: ['EDM'],
+      excludedGenres: [],
     });
   });
 
@@ -287,6 +326,8 @@ describe('Genre config file', () => {
   });
 
   it('the shipped config file parses', () => {
-    expect(parseGenreConfig(shippedConfig).umbrellaGenres).toContain('EDM');
+    const c = parseGenreConfig(shippedConfig);
+    expect(c.umbrellaGenres).toEqual(['EDM', 'Throwback']);
+    expect(c.excludedGenres).toEqual(['Sample']);
   });
 });
