@@ -5,6 +5,21 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- M3 mobile UI (`src/ui/`), vanilla TypeScript:
+  - Search by title, artist or version (accents and case ignored).
+  - Playing-now card: Camelot wheel with the current key lit and compatible keys glowing (follows strict/relaxed), condensed BPM readout, key name, energy pips, genres (`Tech House, EDM`), verified marker.
+  - Pathway bar fixed at the bottom for thumb reach; results only render after a pathway is chosen.
+  - Results: top 3, expandable to 10, each with a key chip in the key's colour, a one-line summary (`Adjacent key, +1 BPM, same energy`), the full reasons on expand, and "Played this". Short lists show the engine's hint.
+  - Set history with undo and "Start a new set"; session, settings and history persist on the device.
+  - Settings: strict/relaxed keys, BPM range for same-genre and genre-switch pathways, score weights, my catalog or demo catalog, CSV import from the device (same validation as the build, errors by row), add a track by hand.
+- Archivo variable font self-hosted under `public/fonts/` (SIL Open Font License, `OFL.txt` included), so the app needs no network for fonts.
+- 13 UI logic tests (session, settings, search, key display). Browser checks at 360px: manual entry, CSV import (bad and good), HTML in imported data rendered as text, demo switch, reload persistence, keyboard focus.
+
+### Cut from M3
+- Editing a catalog track's fields from the track card (SPEC feature 2). Tracks added by hand are saved; catalog edits still happen in `data/catalog.csv`.
+- Offline support and install (M4).
+
+### Added
 - The owner's real catalog: `data/catalog.csv` imported from rekordbox (1,453 tracks read, 1,398 imported, 55 skipped for no artist, no BPM or no key). 1,373 tracks published to `public/catalog.json`; 25 held back (7 sampler one-shots, 8 with no star rating, 10 tagged only `Other`). All unverified.
 - Genre-family mapping in `config/genre-families.json` covering the library's 48 genre labels in 11 families (drafted, then approved by the owner).
 - `Throwback` added as an umbrella genre alongside `EDM`. `excludedGenres` (`Sample`) keeps sampler one-shots out.
