@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Added
+- M5 BPM and key cross-check against GetSongBPM (`npm run enrich`, `npm run enrich:apply`):
+  - Scope changed from SPEC by the owner's decision: the rekordbox importer already supplies BPM and key for every row, so instead of only filling gaps, every unverified track is compared with GetSongBPM and graded (BPM: agree within 1, half/double, differs; key: agree, relative, differs). Gaps are still filled.
+  - Review file `data/enrichment-suggestions.csv` (gitignored), disagreements first. The owner types the BPM and key they trust and marks rows; apply writes those and sets `verified`. `--all` only takes unmarked rows where both sources agree. Verified rows are never touched.
+  - Key from `GETSONGBPM_API_KEY` in the environment or `.env`, sent in the `X-API-KEY` header; without it the script exits with a clear message. One call every 1.5 seconds to stay under GetSongBPM's 3,000 an hour; on a rate-limit reply the script saves and stops. Failed lookups are not cached. Cache `data/getsongbpm-cache.json` is committed.
+  - Endpoint and reply fields checked against https://getsongbpm.com/api. The published key (`key_of`) is used, with Open Key (`open_key`) as a fallback.
+  - Credits for GetSongBPM and Last.fm at the foot of the settings sheet, and in the README (GetSongBPM requires the backlink).
+
 ### Fixed
 - Last.fm: a lookup that fails (network, rate limit) is no longer cached as "not found"; it shows as `lookup failed` and the next run asks again.
 - Last.fm: a match found with only the first artist is graded `check`, not `close`.

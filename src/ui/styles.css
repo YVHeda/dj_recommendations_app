@@ -593,6 +593,20 @@ legend {
   margin-bottom: 8px;
   padding: 0;
 }
+.credits {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: var(--t-s);
+  line-height: 1.45;
+}
+
+.credits a {
+  color: var(--paper);
+  text-underline-offset: 0.15em;
+}
+
 .help {
   color: var(--dim);
   font-size: var(--t-s);

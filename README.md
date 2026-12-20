@@ -2,7 +2,7 @@
 
 A mobile-first installable web app (PWA) that helps a working DJ pick the next track. You choose what you want to do to the room first (energy up, maintain pace, pull back, singalong, or genre switch), and the app ranks options from your own catalog by harmonic key (Camelot), BPM and energy, with a plain-English reason for each pick.
 
-Status: milestones M1 to M4 complete (engine, catalog pipeline with rekordbox importer, mobile UI, install and offline use). Next: M5 enrichment.
+Status: milestones M1 to M5 complete (engine, catalog pipeline with rekordbox importer, mobile UI, install and offline use, BPM and key cross-check). Next: M6, the v0.1.0 release.
 
 ## Install on Android
 1. Open the app's GitHub Pages address in Chrome on your phone.
@@ -55,3 +55,16 @@ Singalong needs familiarity (1 to 5). It is suggested from Last.fm listener coun
 4. `npm run build:catalog`.
 
 A familiarity already in the catalog is never replaced. Lookups are cached in `data/lastfm-cache.json`. Commit it: then a run on any of your computers only asks Last.fm about tracks no earlier run has seen, and the key is needed only for new tracks. The app itself never needs the key, because accepted values live in `catalog.csv`. Listener thresholds for each level are in `config/familiarity.json`. Listener data from [Last.fm](https://www.last.fm).
+
+## Checking BPM and key against GetSongBPM
+rekordbox analyses BPM and key from the audio. It is usually right, but it can land on half or double time, or mix up a key with its relative major or minor. `npm run enrich` asks [GetSongBPM](https://getsongbpm.com) for a second opinion on every track not yet verified, so you can check the disagreements by ear and mark the rest verified. Verified tracks win ties in the ranking and lose the "not yet verified" note.
+1. Get a free API key at https://getsongbpm.com/api and add `GETSONGBPM_API_KEY` to `.env`.
+2. `npm run enrich` (`-- --limit 50` for a trial run) writes `data/enrichment-suggestions.csv`. Each row shows both sources and grades them:
+   - BPM: `agree` (within 1 BPM), `half/double`, `differs`, or `missing` (your catalog has none; GetSongBPM's value is offered).
+   - Key: `agree`, `relative` (8A against 8B), `differs`, or `missing`.
+   Disagreements and doubtful name matches are listed first.
+3. Where they disagree, listen, and type the BPM and key you trust in the `bpm` and `key` columns. Type `y` in `accept` to mark a row verified, or `n` to skip it.
+4. `npm run enrich:apply` takes rows marked `y`. `npm run enrich:apply -- --all` also takes unmarked rows, but only where BPM and key both agree.
+5. `npm run build:catalog`.
+
+GetSongBPM allows 3,000 calls an hour, so the script makes one call every 1.5 seconds: a first run over about 1,400 tracks takes 35 to 70 minutes (a second call is made when the full artist credit is not found). If the key is blocked for going over the limit, the script stops, keeps what it has, and continues on the next run. A row already verified in the catalog is never changed, and re-imports from rekordbox never change BPM or key on verified rows. Lookups are cached in `data/getsongbpm-cache.json`; commit it so your other computers skip tracks already looked up. BPM and key data from [GetSongBPM](https://getsongbpm.com).

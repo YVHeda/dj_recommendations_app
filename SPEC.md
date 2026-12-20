@@ -133,7 +133,7 @@ Checks (unit tests with synthetic fixtures):
 
 **M4: PWA + offline.** Manifest, icons, service worker. Check: installs on Android Chrome, loads in airplane mode.
 
-**M5: Enrichment script.** `npm run enrich` reads track titles lacking BPM or key, queries GetSongBPM using `GETSONGBPM_API_KEY`, writes `data/enrichment-suggestions.csv`. It never writes to verified rows. Check: runs without a key and exits with a clear message.
+**M5: Enrichment script.** `npm run enrich` queries GetSongBPM using `GETSONGBPM_API_KEY` for every unverified track and any track lacking BPM or key, and writes `data/enrichment-suggestions.csv`: a cross-check of rekordbox's BPM and key (agree, half/double, relative key, differs) plus values for gaps. `npm run enrich:apply` marks accepted rows verified. It never writes to verified rows. Check: runs without a key and exits with a clear message. (Owner decision: widened from gap-filling to a cross-check, because the rekordbox importer already supplies BPM and key for every row.)
 
 **M6: Release v0.1.0.** README as product brief (problem, user, what was cut and why, limitations), demo GIF, live link, tagged release.
 

@@ -21,3 +21,16 @@ export {
   SUGGESTION_COLUMNS,
 } from './familiarity.ts';
 export type { FamiliarityConfig, LastfmTrack, MatchQuality, SuggestionRow, ApplyReport } from './familiarity.ts';
+export {
+  parseGetSongBpmReply,
+  openKeyToCamelot,
+  compareBpm,
+  compareKey,
+  proposedValues,
+  carryOverEnrichReview,
+  applyEnrichment,
+  GetSongBpmError,
+  ENRICH_COLUMNS,
+  BPM_AGREE_WITHIN,
+} from './enrich.ts';
+export type { GetSongBpmTrack, BpmStatus, KeyStatus, EnrichRow, EnrichApplyReport } from './enrich.ts';
