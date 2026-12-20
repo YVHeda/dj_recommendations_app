@@ -5,6 +5,14 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- M4 install and offline use:
+  - Web app manifest (`public/manifest.webmanifest`): standalone, portrait, booth-dark theme.
+  - Icons drawn from the Camelot wheel (`public/icons/`): 192, 512 and a maskable 512 for Android's icon shapes. SVG sources included.
+  - Service worker (`src/pwa/service-worker.js`) that saves every built file, the catalogs and the fonts on first visit, then serves them from the device. A small plugin in `vite.config.ts` writes the file list and a content-hash version into `dist/sw.js` on each build, so a deploy with new code or a new catalog replaces the old saved copy on the next visit with a connection.
+  - Settings shows whether the app is saved for offline use.
+- Checked in Chromium: no installability errors, manifest parses, and with the network off the app loads with the session restored, the full catalog, recommendations and fonts.
+
+### Added
 - M3 mobile UI (`src/ui/`), vanilla TypeScript:
   - Search by title, artist or version (accents and case ignored).
   - Playing-now card: Camelot wheel with the current key lit and compatible keys glowing (follows strict/relaxed), condensed BPM readout, key name, energy pips, genres (`Tech House, EDM`), verified marker.

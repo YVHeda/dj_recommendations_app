@@ -2,7 +2,14 @@
 
 A mobile-first installable web app (PWA) that helps a working DJ pick the next track. You choose what you want to do to the room first (energy up, maintain pace, pull back, singalong, or genre switch), and the app ranks options from your own catalog by harmonic key (Camelot), BPM and energy, with a plain-English reason for each pick.
 
-Status: milestones M1 (recommendation engine), M2 (catalog pipeline, rekordbox importer) and M3 (mobile UI) complete. Next: M4, install and offline use. See [SPEC.md](SPEC.md) for the full v1 plan and [CHANGELOG.md](CHANGELOG.md) for progress.
+Status: milestones M1 to M4 complete (engine, catalog pipeline with rekordbox importer, mobile UI, install and offline use). Next: M5 enrichment.
+
+## Install on Android
+1. Open the app's GitHub Pages address in Chrome on your phone.
+2. Chrome menu > Add to Home screen (or Install app).
+3. Open it once with a connection, then reload. Settings should say "Saved on this device: works with no signal". From then on it works in airplane mode.
+
+After a new deploy, open the app with a connection and reload to get the update. See [SPEC.md](SPEC.md) for the full v1 plan and [CHANGELOG.md](CHANGELOG.md) for progress.
 
 ## Why a web app
 - Installs on Android from Chrome and runs on a laptop, from one codebase.

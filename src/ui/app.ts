@@ -48,6 +48,14 @@ const KEY_SUMMARY: Record<KeyRelationship, string> = {
   other: 'Clashing key',
 };
 
+/** Whether the service worker has saved the app on this device (M4). */
+function offlineStatus(): string {
+  if (!('serviceWorker' in navigator)) return 'This browser cannot save the app for offline use.';
+  return navigator.serviceWorker.controller
+    ? 'Saved on this device: works with no signal.'
+    : 'Not saved for offline use yet. Open the app once with a connection, then reload.';
+}
+
 function esc(s: string | number): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
@@ -299,6 +307,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
             <label><input type="radio" name="catalogSource" value="demo" ${s.catalogSource === 'demo' ? 'checked' : ''}><span>Demo</span></label>
           </div>
           <p class="help">${catalog.tracks.length.toLocaleString()} tracks loaded. ${esc(catalog.origin)}.</p>
+          <p class="help" id="offline-status">${offlineStatus()}</p>
           <label class="file ghost"><input type="file" accept=".csv,text/csv" data-action="import"><span>Import a catalog CSV from this device</span></label>
           ${imported ? `<button type="button" class="ghost" data-action="clear-import">Remove imported catalog</button>` : ''}
           ${importMessage ? `<div class="import-msg" role="status">${importMessage}</div>` : ''}
