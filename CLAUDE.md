@@ -25,9 +25,11 @@ A mobile-first installable web app (PWA, used on Android via Chrome) for a worki
 - Static hosting on GitHub Pages
 - Data: `data/catalog.csv` (owner-curated) compiled to `public/catalog.json` by `scripts/build-catalog`
 - Enrichment script: `scripts/enrich` (Node or Python), calls GetSongBPM, writes suggestions for the owner to review. It never overwrites owner-verified fields.
+- Offline data scripts (Node 22.18+, run TypeScript from `src/catalog/` directly): `scripts/import-rekordbox.mjs` (rekordbox XML into `data/catalog.csv`), `scripts/familiarity.mjs` (Last.fm familiarity suggestions), `scripts/enrich.mjs` (GetSongBPM BPM and key cross-check). Keys come from `.env`, never the repo.
 
 ## Commands (create these in package.json)
 - `npm run dev`, `npm run build`, `npm test`, `npm run build:catalog`, `npm run enrich`
+- Also: `npm run import:rekordbox`, `npm run familiarity:suggest`, `npm run familiarity:apply`, `npm run enrich:apply`
 
 ## Working agreement
 - Start each session by reading `SPEC.md` and `CHANGELOG.md`.
