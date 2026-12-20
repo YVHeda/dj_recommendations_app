@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ### Added
 - The owner's real catalog: `data/catalog.csv` imported from rekordbox (1,453 tracks read, 1,398 imported, 55 skipped for no artist, no BPM or no key). 1,373 tracks published to `public/catalog.json`; 25 held back (7 sampler one-shots, 8 with no star rating, 10 tagged only `Other`). All unverified.
-- Draft genre-family mapping in `config/genre-families.json` covering the library's 48 genre labels in 11 families, for the owner to review.
+- Genre-family mapping in `config/genre-families.json` covering the library's 48 genre labels in 11 families (drafted, then approved by the owner).
 - `Throwback` added as an umbrella genre alongside `EDM`. `excludedGenres` (`Sample`) keeps sampler one-shots out.
 - `tests/real-catalog.test.ts`: checks every pathway rule for every track in the real catalog.
 
