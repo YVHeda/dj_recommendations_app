@@ -9,10 +9,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:catalog": "node scripts/build-catalog.mjs",
-    "enrich": "node scripts/enrich.mjs",
+    "enrich": "node --env-file-if-exists=.env scripts/enrich.mjs",
     "import:rekordbox": "node scripts/import-rekordbox.mjs",
     "familiarity:suggest": "node --env-file-if-exists=.env scripts/familiarity.mjs suggest",
-    "familiarity:apply": "node scripts/familiarity.mjs apply"
+    "familiarity:apply": "node scripts/familiarity.mjs apply",
+    "enrich:apply": "node scripts/enrich.mjs apply"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

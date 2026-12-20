@@ -317,7 +317,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
           ${importMessage ? `<div class="import-msg" role="status">${importMessage}</div>` : ''}
           <button type="button" class="ghost" data-action="open-manual">Add a track by hand</button>
         </fieldset>
-      </form>`;
+      </form>
+      <footer class="credits">
+        <p>BPM and key checked against <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM</a>. Familiarity suggested from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a> listener counts.</p>
+      </footer>`;
   }
 
   // ---------- Manual entry sheet ----------

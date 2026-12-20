@@ -11,3 +11,5 @@ public/sample-catalog.json
 data/*.xml
 # Last.fm review file: a working file, only accepted familiarity goes in catalog.csv
 data/familiarity-suggestions.csv
+# GetSongBPM review file: a working file, only accepted rows change catalog.csv
+data/enrichment-suggestions.csv
