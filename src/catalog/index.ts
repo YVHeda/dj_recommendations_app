@@ -6,7 +6,7 @@ export type { GenreConfig } from './genre-config.ts';
 export { parseGenreConfig } from './genre-config.ts';
 export { parseRekordboxXml, convertTracks, toCamelot, ratingToStars, slugify, REKORDBOX_FIELDS } from './rekordbox.ts';
 export type { RekordboxTrack, ImportedTrack, SkippedTrack, RekordboxField } from './rekordbox.ts';
-export { mergeImport, readCatalogRows, toCsv } from './merge.ts';
+export { mergeImport, readCatalogRows, toCsv, knownTrackIds } from './merge.ts';
 export type { ImportState, MergeReport, MergeResult, KeptEdit } from './merge.ts';
 export {
   parseFamiliarityConfig,
@@ -16,6 +16,7 @@ export {
   parseTrackInfo,
   matchQuality,
   applySuggestions,
+  carryOverReview,
   LastfmError,
   SUGGESTION_COLUMNS,
 } from './familiarity.ts';

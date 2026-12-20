@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applySuggestions,
+  carryOverReview,
   artistCandidates,
   cleanTitle,
   LastfmError,
@@ -115,5 +116,46 @@ describe('applySuggestions', () => {
     const r = rows();
     applySuggestions(r, suggestions, { all: true });
     expect(r.map((x) => x.familiarity)).toEqual(['5', '4', '', '2', '']);
+  });
+});
+
+describe('review fixes: match grading and review carry-over', () => {
+  it('grades any match found with only the first artist as check', () => {
+    const ours = { artist: 'Test Artist A & Test Artist B', title: 'Test Track A' };
+    const theirs = { artist: 'Test Artist A', title: 'Test Track A', listeners: 1 };
+    expect(matchQuality(ours, theirs)).toBe('close');
+    expect(matchQuality(ours, theirs, { usedFallbackArtist: true })).toBe('check');
+  });
+
+  it('compares names in non-Latin scripts on their own letters', () => {
+    const ours = { artist: '\u0915\u0916', title: '\u0917\u0918' };
+    expect(matchQuality(ours, { artist: '\u0915\u0916', title: '\u0917\u0918', listeners: 1 })).toBe('same');
+    expect(matchQuality(ours, { artist: '\u0915\u0916', title: '\u0919\u091a', listeners: 1 })).toBe('check');
+  });
+
+  it('grades a name with no letters or digits as check', () => {
+    expect(matchQuality({ artist: '...', title: '!!!' }, { artist: '...', title: '!!!', listeners: 1 })).toBe('check');
+  });
+
+  it('keeps accept marks and edited suggestions when the file is written again', () => {
+    const previous = [
+      'id,artist,title,lastfm_artist,lastfm_title,listeners,match,suggested,accept',
+      'test-a,,,,,2000,same,5,y',
+      'test-b,,,,,2000,same,3,',
+      'test-c,,,,,600,same,4,',
+      'test-d,,,,,,not found,,n',
+    ].join('\n');
+    const row = (id: string, listeners: string, suggested: string) => ({
+      id, artist: '', title: '', lastfm_artist: '', lastfm_title: '', listeners, match: 'same', suggested, accept: '',
+    });
+    const fresh = [row('test-a', '2000', '5'), row('test-b', '2000', '5'), row('test-c', '600', '4'), row('test-d', '', ''), row('test-e', '10', '1')];
+    expect(carryOverReview(fresh, previous, config)).toBe(3);
+    expect(fresh.map((r) => [r.suggested, r.accept])).toEqual([
+      ['5', 'y'],
+      ['3', ''],
+      ['4', ''],
+      ['', 'n'],
+      ['1', ''],
+    ]);
   });
 });

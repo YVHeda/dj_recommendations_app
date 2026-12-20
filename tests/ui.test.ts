@@ -10,6 +10,7 @@ import {
   searchTracks,
   serializeState,
   undo,
+  unresolvedIds,
 } from '../src/ui/session';
 import { keyColor, keyName, wheelSvg } from '../src/ui/wheel';
 import { makeTrack } from './fixtures/tracks';
@@ -54,6 +55,20 @@ describe('Session', () => {
     expect(restored.current?.id).toBe('ui-c');
     expect(restored.history.map((t) => t.id)).toEqual(['ui-a']);
     expect(restoreState('junk', new Map())).toEqual(EMPTY_STATE);
+  });
+
+  it('keeps played ids the loaded catalog does not have, so saving does not forget them', () => {
+    const s = play(play(play(EMPTY_STATE, a), b), c);
+    const saved = JSON.parse(JSON.stringify(serializeState(s)));
+    const byId = new Map([[a.id, a]]);
+    const restored = restoreState(saved, byId);
+    const unresolved = unresolvedIds(saved, byId);
+    expect(unresolved).toEqual(['ui-b', 'ui-c']);
+    const next = play(restored, a);
+    expect(serializeState(next, unresolved)).toEqual({ current: 'ui-a', history: ['ui-b', 'ui-c'] });
+    const all = new Map([a, b, c].map((t) => [t.id, t]));
+    const back = restoreState(serializeState(next, unresolved), all);
+    expect(back.history.map((t) => t.id)).toEqual(['ui-b', 'ui-c']);
   });
 });
 

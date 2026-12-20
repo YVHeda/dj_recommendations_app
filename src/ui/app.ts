@@ -18,6 +18,7 @@ import {
   searchTracks,
   serializeState,
   undo,
+  unresolvedIds,
   type AppState,
   type UiSettings,
 } from './session';
@@ -86,7 +87,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
   let settings: UiSettings = store.loadSettings();
   let catalog: LoadedCatalog = await loadCatalog(settings.catalogSource);
   let byId = new Map(catalog.tracks.map((t) => [t.id, t]));
-  let state: AppState = restoreState(store.loadSession(), byId);
+  let stored = store.loadSession(settings.catalogSource);
+  let state: AppState = restoreState(stored, byId);
+  // Played ids this catalog does not have, kept so saving does not drop them.
+  let unresolved = unresolvedIds(stored, byId);
   let importMessage = '';
 
   root.innerHTML = `
@@ -120,7 +124,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   function commit(next: AppState) {
     state = next;
-    store.saveSession(serializeState(state));
+    store.saveSession(settings.catalogSource, serializeState(state, unresolved));
     render();
   }
 
@@ -349,7 +353,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
   async function reloadCatalog() {
     catalog = await loadCatalog(settings.catalogSource);
     byId = new Map(catalog.tracks.map((t) => [t.id, t]));
-    state = restoreState(serializeState(state), byId);
+    // Read the set back from storage: each catalog keeps its own, so a switch
+    // to the demo and back finds the real set as it was.
+    stored = store.loadSession(settings.catalogSource);
+    state = restoreState(stored, byId);
+    unresolved = unresolvedIds(stored, byId);
     render();
     renderSettings();
   }
@@ -404,7 +412,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
         commit(undo(state));
         break;
       case 'clear-set':
-        if (confirm('Start a new set? The played list is cleared, so those tracks can be suggested again.')) commit(EMPTY_STATE);
+        if (confirm('Start a new set? The played list is cleared, so those tracks can be suggested again.')) {
+          unresolved = [];
+          commit(EMPTY_STATE);
+        }
         break;
       case 'open-history':
         renderHistory();
@@ -455,6 +466,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
           .join('')}</ul>`;
       } else if (r.tracks.length === 0) {
         importMessage = '<p><strong>Not imported:</strong> the CSV has no usable tracks.</p>';
+      } else if (!r.saved) {
+        importMessage = `<p><strong>Not imported:</strong> this browser has no room to keep ${r.tracks.length.toLocaleString()} tracks. The catalog in use is unchanged. Try a smaller CSV, or use the catalog built into the app.</p>`;
       } else {
         importMessage = `<p><strong>Imported ${r.tracks.length.toLocaleString()} tracks.</strong>${r.heldBack.length ? ` ${r.heldBack.length} held back (no star rating, genre or genre family).` : ''}</p>`;
         settings = { ...settings, catalogSource: 'mine' };

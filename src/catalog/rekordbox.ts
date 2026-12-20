@@ -73,7 +73,9 @@ export function parseRekordboxXml(xml: string): RekordboxTrack[] {
   }
   const section = xml.slice(start, end);
   const tracks: RekordboxTrack[] = [];
-  for (const m of section.matchAll(/<TRACK\b([^>]*?)\/?>/g)) {
+  // Attribute values may legally contain ">" (a title like "Up > Down"), so the
+  // tag is matched attribute by attribute instead of "up to the first >".
+  for (const m of section.matchAll(/<TRACK\b((?:\s+[A-Za-z_][\w.-]*\s*=\s*"[^"]*")*)\s*\/?>/g)) {
     const a = attributes(m[1]);
     tracks.push({
       trackId: a.TrackID ?? '',
@@ -139,11 +141,22 @@ function formatBpm(n: number): string {
  * Turns parsed rekordbox tracks into catalog fields. Tracks rekordbox has not
  * analysed (no BPM or key) are skipped with a reason, since the app cannot
  * use them and the catalog must not guess.
+ *
+ * `knownIds` (rekordbox TrackID -> catalog id, from the import state) keeps a
+ * track's id the same between imports. Without it, deleting the first of two
+ * copies of a song would hand its plain id to the other copy, and the owner's
+ * edits would land on the wrong row.
  */
-export function convertTracks(tracks: RekordboxTrack[]): { imported: ImportedTrack[]; skipped: SkippedTrack[] } {
+export function convertTracks(
+  tracks: RekordboxTrack[],
+  knownIds: ReadonlyMap<string, string> = new Map(),
+): { imported: ImportedTrack[]; skipped: SkippedTrack[] } {
   const imported: ImportedTrack[] = [];
   const skipped: SkippedTrack[] = [];
   const usedIds = new Set<string>();
+  // Reserve the ids of tracks seen before, so a new copy cannot take one.
+  const present = new Set(tracks.map((t) => t.trackId));
+  for (const [trackId, id] of knownIds) if (present.has(trackId)) usedIds.add(id);
 
   const sorted = [...tracks].sort((a, b) => Number(a.trackId) - Number(b.trackId));
   for (const t of sorted) {
@@ -161,9 +174,13 @@ export function convertTracks(tracks: RekordboxTrack[]): { imported: ImportedTra
     const stars = ratingToStars(t.rating);
 
     // The id is built from artist, title and mix, so each version gets its own row.
-    let id = slugify(`${t.artist} ${t.title} ${t.mix}`) || `rekordbox-${t.trackId}`;
-    if (usedIds.has(id)) id = `${id}-rb${t.trackId}`; // the same track twice in the library
-    usedIds.add(id);
+    // A track imported before keeps the id it was given then.
+    let id = knownIds.get(t.trackId);
+    if (id === undefined) {
+      id = slugify(`${t.artist} ${t.title} ${t.mix}`) || `rekordbox-${t.trackId}`;
+      if (usedIds.has(id)) id = `${id}-rb${t.trackId}`; // the same track twice in the library
+      usedIds.add(id);
+    }
 
     imported.push({
       id,

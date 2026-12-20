@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Fixed
+- Last.fm: a lookup that fails (network, rate limit) is no longer cached as "not found"; it shows as `lookup failed` and the next run asks again.
+- Last.fm: a match found with only the first artist is graded `check`, not `close`.
+- Last.fm: names in non-Latin scripts are compared on their own letters; before, any two of them counted as the same.
+- Last.fm: running `familiarity:suggest` again keeps the accept marks and edited suggestions already in the review file.
+- rekordbox: a track keeps its catalog id between imports (the state file now records its rekordbox TrackID), so deleting one copy of a duplicated song no longer moves the other copy's edits to the wrong row.
+- rekordbox: a `>` inside a title or artist no longer cuts off the rest of the track's data.
+- App: each catalog (yours, the demo) keeps its own set, so a look at the demo no longer wipes the played list. Played tracks missing from a newly imported CSV are remembered instead of dropped.
+- App: importing a CSV too large for the browser to keep now says so, instead of reporting success and falling back to the built-in catalog.
+
 ### Changed
 - `data/lastfm-cache.json` is now committed instead of gitignored, so Last.fm lookups carry over between the owner's computers. Saved sorted and indented, keyed "artist | title", so diffs show only what changed.
 

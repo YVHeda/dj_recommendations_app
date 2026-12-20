@@ -136,7 +136,20 @@ export function restoreState(raw: unknown, byId: Map<string, Track>): AppState {
   return { current, history, pathway: null, expanded: false };
 }
 
-/** What gets stored between visits: track ids only. */
-export function serializeState(state: AppState): { current: string | null; history: string[] } {
-  return { current: state.current?.id ?? null, history: state.history.map((t) => t.id) };
+/**
+ * Played ids from storage that the loaded catalog does not have (for example
+ * after importing a CSV with different ids). They are kept so the next save
+ * does not forget them; the current track counts as played. Oldest first.
+ */
+export function unresolvedIds(raw: unknown, byId: Map<string, Track>): string[] {
+  const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+  const ids = [...(Array.isArray(r.history) ? r.history : []), r.current];
+  return ids.filter((id): id is string => typeof id === 'string' && !byId.has(id));
+}
+
+/** What gets stored between visits: track ids only, plus played ids the catalog no longer has. */
+export function serializeState(state: AppState, unresolved: string[] = []): { current: string | null; history: string[] } {
+  const ids = state.history.map((t) => t.id);
+  const kept = unresolved.filter((id) => id !== state.current?.id && !ids.includes(id));
+  return { current: state.current?.id ?? null, history: [...kept, ...ids] };
 }

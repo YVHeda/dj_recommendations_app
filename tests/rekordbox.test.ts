@@ -11,6 +11,7 @@ import {
   genreFamilyLookup,
   COLUMNS,
   parseGenreConfig,
+  knownTrackIds,
   type ImportedTrack,
 } from '../src/catalog/index.ts';
 import { displayGenres, recommend, separateUmbrellas } from '../src/engine';
@@ -329,5 +330,38 @@ describe('Genre config file', () => {
     const c = parseGenreConfig(shippedConfig);
     expect(c.umbrellaGenres).toEqual(['EDM', 'Throwback']);
     expect(c.excludedGenres).toEqual(['Sample']);
+  });
+});
+
+describe('review fixes: rekordbox ids and tag parsing', () => {
+  const trackXml = (id: string, name: string) =>
+    `<TRACK TrackID="${id}" Name="${name}" Artist="Test Artist" Mix="" Genre="Test House" AverageBpm="124.00" Tonality="8A" TotalTime="300" Rating="102"/>`;
+  const doc = (...tracks: string[]) => `<DJ_PLAYLISTS><COLLECTION>${tracks.join('')}</COLLECTION></DJ_PLAYLISTS>`;
+
+  it('keeps a duplicate copy on its id when the first copy is deleted', () => {
+    const both = convertTracks(parseRekordboxXml(doc(trackXml('10', 'Test Song'), trackXml('20', 'Test Song'))));
+    expect(both.imported.map((t) => t.id)).toEqual(['test-artist-test-song', 'test-artist-test-song-rb20']);
+    const first = mergeImport('', both.imported, {});
+    const known = knownTrackIds(first.state);
+    expect(known.get('20')).toBe('test-artist-test-song-rb20');
+
+    const later = convertTracks(parseRekordboxXml(doc(trackXml('20', 'Test Song'))), known);
+    expect(later.imported.map((t) => t.id)).toEqual(['test-artist-test-song-rb20']);
+  });
+
+  it('does not let a new copy take an id already given to another track', () => {
+    const known = new Map([['20', 'test-artist-test-song']]);
+    const r = convertTracks(parseRekordboxXml(doc(trackXml('5', 'Test Song'), trackXml('20', 'Test Song'))), known);
+    expect(Object.fromEntries(r.imported.map((t) => [t.trackId, t.id]))).toEqual({
+      '5': 'test-artist-test-song-rb5',
+      '20': 'test-artist-test-song',
+    });
+  });
+
+  it('reads every attribute when a value contains an unescaped >', () => {
+    const [t] = parseRekordboxXml(doc(trackXml('1', 'Test Up > Down')));
+    expect(t.title).toBe('Test Up > Down');
+    expect(t.averageBpm).toBe('124.00');
+    expect(t.tonality).toBe('8A');
   });
 });
