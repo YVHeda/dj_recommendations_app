@@ -1,0 +1,9 @@
+{
+  "levels": [
+    { "familiarity": 5, "minListeners": 1500000 },
+    { "familiarity": 4, "minListeners": 500000 },
+    { "familiarity": 3, "minListeners": 150000 },
+    { "familiarity": 2, "minListeners": 30000 }
+  ],
+  "below": 1
+}

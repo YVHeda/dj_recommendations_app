@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- Familiarity suggestions from Last.fm (`npm run familiarity:suggest`, `npm run familiarity:apply`):
+  - Offline script; the key comes from `LASTFM_API_KEY` in the environment or `.env`, never the repo or the app.
+  - Titles are cleaned before lookup (version tags and feat. credits dropped, remixes kept); the full artist credit is tried, then the first artist.
+  - Listener counts map to 1 to 5 by thresholds in `config/familiarity.json`: 5 from 1,500,000 listeners, 4 from 500,000, 3 from 150,000, 2 from 30,000, else 1. These are first guesses, to be tuned once real results are in.
+  - Each suggestion is graded `same`, `close`, `check` or `not found` against our artist and title, and written to `data/familiarity-suggestions.csv` for the owner to review. Only accepted rows are copied into the catalog, and an existing familiarity is never replaced.
 - M4 install and offline use:
   - Web app manifest (`public/manifest.webmanifest`): standalone, portrait, booth-dark theme.
   - Icons drawn from the Camelot wheel (`public/icons/`): 192, 512 and a maskable 512 for Android's icon shapes. SVG sources included.
