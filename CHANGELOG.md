@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Changed
+- `data/lastfm-cache.json` is now committed instead of gitignored, so Last.fm lookups carry over between the owner's computers. Saved sorted and indented, keyed "artist | title", so diffs show only what changed.
+
 ### Added
 - Familiarity suggestions from Last.fm (`npm run familiarity:suggest`, `npm run familiarity:apply`):
   - Offline script; the key comes from `LASTFM_API_KEY` in the environment or `.env`, never the repo or the app.
