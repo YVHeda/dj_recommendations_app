@@ -17,8 +17,8 @@ export function makeTrack(overrides: Partial<Track> = {}): Track {
     bpm_half_double_ok: false,
     key_camelot: '8A',
     duration_sec: 300,
-    genre: 'Test Genre One',
-    genre_family: 'Test Family X',
+    genres: ['Test Genre One'],
+    genre_families: ['Test Family X'],
     energy: 3,
     vocal: false,
     familiarity: 3,
@@ -62,9 +62,9 @@ export const CATALOG: Track[] = [
   // Same genre, familiar, no vocal: still a singalong (vocal is not required)
   makeTrack({ id: 'l-instr', energy: 3, key_camelot: '8A', bpm: 120, vocal: false, familiarity: 5 }),
   // Other family, half-tempo (60 BPM plays at double time against 120): genre switch
-  makeTrack({ id: 'm-switch-half', genre: 'Test Genre Two', genre_family: 'Test Family Y', energy: 3, key_camelot: '8A', bpm: 60 }),
+  makeTrack({ id: 'm-switch-half', genres: ['Test Genre Two'], genre_families: ['Test Family Y'], energy: 3, key_camelot: '8A', bpm: 60 }),
   // Other family, 125 BPM (within the 6 BPM switch tolerance): genre switch
-  makeTrack({ id: 'n-switch', genre: 'Test Genre Three', genre_family: 'Test Family Z', energy: 4, key_camelot: '9A', bpm: 125 }),
+  makeTrack({ id: 'n-switch', genres: ['Test Genre Three'], genre_families: ['Test Family Z'], energy: 4, key_camelot: '9A', bpm: 125 }),
   // Different genre label but SAME family: not a genre switch, not same-genre either
-  makeTrack({ id: 'o-cousin', genre: 'Test Genre Four', genre_family: 'Test Family X', energy: 3, key_camelot: '8A', bpm: 120 }),
+  makeTrack({ id: 'o-cousin', genres: ['Test Genre Four'], genre_families: ['Test Family X'], energy: 3, key_camelot: '8A', bpm: 120 }),
 ];

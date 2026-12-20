@@ -27,7 +27,14 @@ Requires Node 22.18 or later (the build script runs TypeScript directly).
 ## Importing from rekordbox
 1. In rekordbox: File > Export Collection in xml format.
 2. `npm run import:rekordbox -- path/to/rekordbox.xml` (add `--dry-run` to preview). Title, artist, mix, BPM, key (converted to Camelot), length, genre and star rating (energy, 1 to 5) are merged into `data/catalog.csv`, one row per version.
-3. Fill `config/genre-families.json` with your genre families, e.g. `{ "House": ["Tech House", "Deep House"] }`. A value typed in the `genre_family` column of the CSV overrides it.
+3. Fill `config/genre-families.json`:
+   ```json
+   {
+     "families": { "House": ["Tech House", "Deep House"] },
+     "umbrellaGenres": ["EDM"]
+   }
+   ```
+   `families` groups genres for the genre-switch pathway; a value typed in the `genre_family` column of the CSV overrides it. A track tagged `EDM/Tech House` has two genres. `umbrellaGenres` are broad labels shown after the specific one, so it displays as `Tech House, EDM`.
 4. `npm run build:catalog`. Rows with no star rating, genre or genre family are held back from the app and listed, with the genres that still need a family.
 
 Re-importing is safe: a value you changed in the CSV is kept, BPM and key on rows marked `verified` are never changed, and owner-only columns (familiarity, vocal, half/double, notes) are never touched. `data/rekordbox-import-state.json` records what the last import wrote so the importer can tell your edits apart; commit it with the CSV. The XML export itself is gitignored because it contains file paths from your computer.

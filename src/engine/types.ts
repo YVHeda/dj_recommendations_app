@@ -1,6 +1,7 @@
 // Shared types for the recommendation engine.
-// Field names on Track match the columns of data/catalog.csv one to one,
-// so a row in the spreadsheet and a Track in code read the same way.
+// Field names on Track match the columns of data/catalog.csv, except that the
+// `genre` and `genre_family` cells (which can hold several values, such as
+// "EDM, Tech House") become the lists `genres` and `genre_families`.
 
 export interface Track {
   id: string;
@@ -14,9 +15,10 @@ export interface Track {
   key_camelot: string;
   /** Length in seconds, or null if not recorded. */
   duration_sec: number | null;
-  genre: string;
-  /** Coarser grouping used by the genre-switch pathway. */
-  genre_family: string;
+  /** One or more genre labels, e.g. ["EDM", "Tech House"]. Never empty. */
+  genres: string[];
+  /** Coarser groupings used by the genre-switch pathway, one or more. Never empty. */
+  genre_families: string[];
   /** 1 to 5, the rekordbox star rating. */
   energy: number;
   /** Has prominent vocals, or null if not recorded. Informational only: no pathway requires it. */
@@ -37,9 +39,9 @@ export type PathwayId =
 
 /**
  * How a pathway treats genre:
- * - same_genre: candidate must have the same `genre` label as the current track.
- * - same_family: candidate must share the current track's `genre_family`.
- * - different_family: candidate must be in a different `genre_family`.
+ * - same_genre: candidate shares at least one genre with the current track.
+ * - same_family: candidate shares at least one genre family with the current track.
+ * - different_family: candidate shares no genre family with the current track.
  */
 export type GenreRule = 'same_genre' | 'same_family' | 'different_family';
 

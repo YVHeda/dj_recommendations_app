@@ -40,8 +40,8 @@ Reference scenario for the genre-switch pathway: moving from Pitbull "Hotel Room
 | bpm_half_double_ok | bool | true if the track can be mixed at half or double its tempo |
 | key_camelot | string | `1A` to `12B` |
 | duration_sec | integer | |
-| genre | string | owner label |
-| genre_family | string | coarser grouping used by the genre-switch pathway |
+| genre | string | one or more owner labels. Several genres go in one cell separated by `/`, `,` or `;` (e.g. `EDM/Tech House`); the importer writes them as `EDM, Tech House`, which is also how the app displays them. |
+| genre_family | string | coarser grouping used by the genre-switch pathway. Optional: filled from `config/genre-families.json` per genre, so a two-genre track can have two families. Can hold several values like `genre`. |
 | energy | integer | 1 to 5, the rekordbox star rating. Empty or 0 means unrated: the row is held back from the app. |
 | vocal | bool | optional, informational only |
 | familiarity | integer | 1 to 5, how recognizable to a general crowd. Optional: unrated tracks are left out of singalong only. Suggested from Last.fm listener counts, confirmed by the owner. |

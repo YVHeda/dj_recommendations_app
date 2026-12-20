@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- Multiple genres per track. A genre cell such as `EDM/Tech House`, `EDM, Tech House` or `EDM; Tech House` is two genres. The rekordbox importer splits on `/`, `,` and `;` and writes `EDM, Tech House`; the app shows genres the same way (`formatGenres`).
+- Each genre maps to its family, so a two-genre track can belong to two families. If any of a track's genres has no family in `config/genre-families.json`, the row is held back and the genre is listed by `build:catalog`.
+- Pathway rules on genre lists: same genre means at least one genre in common; genre switch means no family in common. Reasons name the shared genre, e.g. `Genre: shares Tech House (EDM, Tech House)`.
+- A two-genre track in the synthetic sample catalog.
+- Umbrella genres: `config/genre-families.json` now has `families` and `umbrellaGenres` (seeded with `EDM`). Umbrella genres are listed after specific ones, so `EDM/Tech House` displays as `Tech House, EDM`. Applied at build time; the CSV keeps the order rekordbox gave.
+
+### Changed
+- `Track.genre` and `Track.genre_family` are now the lists `genres` and `genre_families`. CSV column names are unchanged.
+- Family names in `config/genre-families.json` may not contain `/`, `,` or `;` if typed into the CSV `genre_family` column, since those split values there.
+
+### Added
 - rekordbox importer: `npm run import:rekordbox -- <export.xml> [--dry-run]` merges a rekordbox collection export into `data/catalog.csv`. Keys are converted to Camelot (classic or alphanumeric notation), star ratings become energy 1 to 5, each version gets its own row. Tracks with no BPM or an unreadable key are skipped and listed.
 - Safe re-import: `data/rekordbox-import-state.json` records what the importer last wrote, so values the owner edited in the CSV are kept. BPM and key on verified rows are never changed. Owner-only columns are never touched. Tracks gone from rekordbox are reported, not deleted.
 - Genre-family mapping (`config/genre-families.json`, empty until the owner fills it) applied at build time to rows with a blank `genre_family`. `build:catalog` lists the genres that still need a family.

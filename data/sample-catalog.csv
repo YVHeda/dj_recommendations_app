@@ -35,3 +35,4 @@ sample-track-c09,Sample Track C09,Sample Artist C,Sample Mix,61,true,8B,320,Samp
 sample-track-c10,Sample Track C10,Sample Artist C,Sample Mix,62,true,9A,330,Sample Genre C,Sample Family C,4,false,5,false,synthetic,"Synthetic demo data, not a real track"
 sample-track-c11,Sample Track C11,Sample Artist C,Sample Mix,63,true,8A,340,Sample Genre C,Sample Family C,5,true,1,false,synthetic,"Synthetic demo data, not a real track"
 sample-track-c12,Sample Track C12,Sample Artist C,Sample Mix,60,true,9B,350,Sample Genre C,Sample Family C,3,false,2,false,synthetic,"Synthetic demo data, not a real track"
+sample-track-x01,Sample Track X01,Sample Artist X,Sample Mix,122,false,8A,300,"Sample Genre A, Sample Genre B","Sample Family A, Sample Family B",3,true,4,false,synthetic,"Synthetic demo data, not a real track. Two genres."

@@ -10,8 +10,11 @@ import {
   validateCatalog,
   genreFamilyLookup,
   COLUMNS,
+  parseGenreConfig,
   type ImportedTrack,
 } from '../src/catalog/index.ts';
+import { formatGenres, orderGenres } from '../src/engine';
+import shippedConfig from '../config/genre-families.json';
 import xml from './fixtures/rekordbox-synthetic.xml?raw';
 
 describe('rekordbox XML', () => {
@@ -181,6 +184,43 @@ describe('mergeImport', () => {
   });
 });
 
+describe('Multiple genres in rekordbox', () => {
+  const multi = `<DJ_PLAYLISTS><COLLECTION>
+    <TRACK TrackID="1" Name="Test Track M" Artist="Test Artist" Genre="Test EDM/Test Tech House" AverageBpm="126" Tonality="Am" TotalTime="300" Rating="153"/>
+    <TRACK TrackID="2" Name="Test Track N" Artist="Test Artist" Genre="Test EDM / test edm ;Test Pop," AverageBpm="126" Tonality="Am" TotalTime="300" Rating="153"/>
+  </COLLECTION></DJ_PLAYLISTS>`;
+  const { imported } = convertTracks(parseRekordboxXml(multi));
+  const { csv } = mergeImport('', imported, {});
+
+  it('splits a slash-separated genre into a comma list for the CSV', () => {
+    expect(imported[0].fields.genre).toBe('Test EDM, Test Tech House');
+    expect(imported[1].fields.genre).toBe('Test EDM, Test Pop');
+    expect(csv).toContain('"Test EDM, Test Tech House"');
+  });
+
+  const families = { 'Test Family EDM': ['Test EDM'], 'Test Family House': ['Test Tech House'] };
+
+  it('gives the track every genre and every family', () => {
+    const r = validateCatalog(csv, { genreFamilies: families });
+    expect(r.tracks[0]).toMatchObject({
+      genres: ['Test EDM', 'Test Tech House'],
+      genre_families: ['Test Family EDM', 'Test Family House'],
+    });
+  });
+
+  it('holds a row back if any one of its genres has no family', () => {
+    const r = validateCatalog(csv, { genreFamilies: families });
+    expect(r.tracks).toHaveLength(1);
+    expect(r.heldBack[0].unmappedGenres).toEqual(['Test Pop']);
+  });
+
+  it('accepts hand-typed lists with slash, comma or semicolon', () => {
+    const typed = csv.replace('"Test EDM, Test Tech House"', 'Test EDM;Test Tech House');
+    const r = validateCatalog(typed, { genreFamilies: families });
+    expect(r.tracks[0].genres).toEqual(['Test EDM', 'Test Tech House']);
+  });
+});
+
 describe('Import then validate', () => {
   const { imported } = convertTracks(parseRekordboxXml(xml));
   const { csv } = mergeImport('', imported, {});
@@ -195,17 +235,58 @@ describe('Import then validate', () => {
   it('fills genre family from the mapping, and a CSV value overrides it', () => {
     const r = validateCatalog(csv, { genreFamilies: { 'Test Family House': ['test house'] } });
     expect(r.errors).toEqual([]);
-    expect(r.tracks.map((t) => t.genre_family)).toEqual(['Test Family House', 'Test Family House', 'Test Family House']);
-    const unmapped = r.heldBack.filter((h) => h.unmappedGenre).map((h) => h.unmappedGenre);
+    expect(r.tracks.map((t) => t.genre_families)).toEqual([['Test Family House'], ['Test Family House'], ['Test Family House']]);
+    const unmapped = r.heldBack.flatMap((h) => h.unmappedGenres ?? []);
     expect(unmapped).toEqual(['Test Pop']);
 
     const overridden = csv.replace(/Test House,,4/, 'Test House,Owner Family,4');
     const r2 = validateCatalog(overridden, { genreFamilies: { 'Test Family House': ['Test House'] } });
-    expect(r2.tracks[0].genre_family).toBe('Owner Family');
+    expect(r2.tracks[0].genre_families).toEqual(['Owner Family']);
   });
 
   it('rejects a mapping that lists one genre under two families', () => {
     expect(genreFamilyLookup({ X: ['Test House'], Y: ['test house'] }).problems).toHaveLength(1);
     expect(validateCatalog(csv, { genreFamilies: { X: ['A'], Y: ['A'] } }).errors[0].message).toContain('both');
+  });
+});
+
+describe('Umbrella genres', () => {
+  const multi = `<DJ_PLAYLISTS><COLLECTION>
+    <TRACK TrackID="1" Name="Test Track U" Artist="Test Artist" Genre="EDM/Tech House" AverageBpm="126" Tonality="Am" TotalTime="300" Rating="153"/>
+  </COLLECTION></DJ_PLAYLISTS>`;
+  const { csv } = mergeImport('', convertTracks(parseRekordboxXml(multi)).imported, {});
+  const families = { 'Test Family EDM': ['EDM'], 'Test Family House': ['Tech House'] };
+
+  it('lists the specific genre first and the umbrella genre last', () => {
+    const r = validateCatalog(csv, { genreFamilies: families, umbrellaGenres: ['edm'] });
+    expect(r.tracks[0].genres).toEqual(['Tech House', 'EDM']);
+    expect(formatGenres(r.tracks[0].genres)).toBe('Tech House, EDM');
+  });
+
+  it('keeps the written order when no umbrella genres are set', () => {
+    expect(validateCatalog(csv, { genreFamilies: families }).tracks[0].genres).toEqual(['EDM', 'Tech House']);
+  });
+
+  it('orderGenres leaves single and all-umbrella lists alone', () => {
+    expect(orderGenres(['EDM'], ['EDM'])).toEqual(['EDM']);
+    expect(orderGenres(['EDM', 'Pop'], ['EDM', 'Pop'])).toEqual(['EDM', 'Pop']);
+  });
+});
+
+describe('Genre config file', () => {
+  it('reads families and umbrella genres', () => {
+    expect(parseGenreConfig({ families: { House: ['Tech House'] }, umbrellaGenres: ['EDM'] })).toEqual({
+      families: { House: ['Tech House'] },
+      umbrellaGenres: ['EDM'],
+    });
+  });
+
+  it('rejects the wrong shape with a readable message', () => {
+    expect(() => parseGenreConfig({ House: ['Tech House'] })).toThrow(/unknown key/);
+    expect(() => parseGenreConfig({ umbrellaGenres: 'EDM' })).toThrow(/umbrellaGenres/);
+  });
+
+  it('the shipped config file parses', () => {
+    expect(parseGenreConfig(shippedConfig).umbrellaGenres).toContain('EDM');
   });
 });
