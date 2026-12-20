@@ -54,4 +54,4 @@ Singalong needs familiarity (1 to 5). It is suggested from Last.fm listener coun
 3. Edit any `suggested` value you disagree with. Then either type `y` in `accept` for the rows you want and run `npm run familiarity:apply`, or type `n` on the rows you reject and run `npm run familiarity:apply -- --all`.
 4. `npm run build:catalog`.
 
-A familiarity already in the catalog is never replaced. Lookups are cached in `data/lastfm-cache.json` (gitignored), so later runs only ask about new tracks. Listener thresholds for each level are in `config/familiarity.json`. Listener data from [Last.fm](https://www.last.fm).
+A familiarity already in the catalog is never replaced. Lookups are cached in `data/lastfm-cache.json`. Commit it: then a run on any of your computers only asks Last.fm about tracks no earlier run has seen, and the key is needed only for new tracks. The app itself never needs the key, because accepted values live in `catalog.csv`. Listener thresholds for each level are in `config/familiarity.json`. Listener data from [Last.fm](https://www.last.fm).

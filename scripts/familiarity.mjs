@@ -12,8 +12,9 @@
 //     --all: every row with a suggestion, except rows you marked n.
 //     A familiarity already in the catalog is never replaced.
 //
-// Lookups are cached in data/lastfm-cache.json, so a second run only asks
-// Last.fm about tracks it has not seen. --refresh ignores the cache.
+// Lookups are cached in data/lastfm-cache.json, which is committed, so a run
+// on any computer only asks Last.fm about tracks no earlier run has seen.
+// --refresh ignores the cache.
 // The mapping from listeners to 1 to 5 lives in config/familiarity.json.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -79,11 +80,11 @@ async function suggest() {
     const title = cleanTitle(row.title);
     let found = null;
     for (const artist of artistCandidates(row.artist)) {
-      const cacheKey = `${artist}\u0000${title}`;
+      const cacheKey = `${artist} | ${title}`;
       if (!(cacheKey in cache)) {
         cache[cacheKey] = await lookup(key, artist, title);
         calls++;
-        if (calls % 50 === 0) writeFileSync(cachePath, JSON.stringify(cache));
+        if (calls % 50 === 0) saveCache(cache);
       }
       found = cache[cacheKey];
       if (found) break;
@@ -102,7 +103,7 @@ async function suggest() {
     });
     if ((i + 1) % 100 === 0) console.log(`  ${i + 1} of ${todo.length}`);
   }
-  writeFileSync(cachePath, JSON.stringify(cache));
+  saveCache(cache);
 
   // Doubtful matches first, so they get your attention before you tire.
   const order = { check: 0, close: 1, same: 2, 'not found': 3 };
@@ -155,6 +156,12 @@ function apply() {
   if (report.applied.length > 0) writeFileSync(csvPath, toCsv(rows));
   console.log(`Set familiarity on ${report.applied.length} track(s) in data/catalog.csv.`);
   if (report.applied.length === 0 && !flag('--all')) console.log('No rows had y in "accept". Use -- --all to take every row not marked n.');
+}
+
+// Sorted and indented, so commits of the cache show only what changed.
+function saveCache(cache) {
+  const sorted = Object.fromEntries(Object.keys(cache).sort().map((k) => [k, cache[k]]));
+  writeFileSync(cachePath, JSON.stringify(sorted, null, 1) + '\n');
 }
 
 function field(v) {

@@ -9,6 +9,5 @@ public/catalog.json
 public/sample-catalog.json
 # rekordbox exports contain file paths from your computer
 data/*.xml
-# Last.fm lookups: local working files, only confirmed familiarity goes in catalog.csv
-data/lastfm-cache.json
+# Last.fm review file: a working file, only accepted familiarity goes in catalog.csv
 data/familiarity-suggestions.csv
