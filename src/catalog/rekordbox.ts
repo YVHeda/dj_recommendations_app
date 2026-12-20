@@ -8,6 +8,8 @@
 //
 // Pure module: takes the file's text, returns rows. No file access.
 
+import { formatGenres, splitGenres } from '../engine/genres.ts';
+
 export interface RekordboxTrack {
   trackId: string;
   title: string;
@@ -173,7 +175,8 @@ export function convertTracks(tracks: RekordboxTrack[]): { imported: ImportedTra
         bpm: formatBpm(bpm),
         key_camelot: key,
         duration_sec: Number.isInteger(duration) && duration > 0 ? String(duration) : '',
-        genre: t.genre,
+        // "EDM/Tech House" is two genres, written to the CSV as "EDM, Tech House".
+        genre: formatGenres(splitGenres(t.genre)),
         // 0 stars means "not rated yet": left empty so the row is held back.
         energy: stars > 0 ? String(stars) : '',
       },

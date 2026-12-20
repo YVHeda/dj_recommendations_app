@@ -154,7 +154,7 @@ describe('Pathway filters', () => {
     const r = recommend(CURRENT, CATALOG, 'genre_switch', { settings: { keyStrictness: 'relaxed' } });
     expect(r.recommendations.length).toBeGreaterThan(0);
     for (const x of r.recommendations) {
-      expect(x.track.genre_family).not.toBe(CURRENT.genre_family);
+      expect(x.track.genre_families).not.toContain(CURRENT.genre_families[0]);
     }
     expect(ids(r)).not.toContain('o-cousin');
   });
@@ -173,9 +173,39 @@ describe('Pathway filters', () => {
     expect(ids(r)).toEqual(['slow-ok']);
   });
 
-  it('matches genre labels without caring about case or spaces', () => {
-    const t = makeTrack({ id: 'case', genre: ' test genre one ' });
+  it('matches genre labels without caring about capitals', () => {
+    const t = makeTrack({ id: 'case', genres: ['TEST GENRE ONE'] });
     expect(ids(recommend(CURRENT, [CURRENT, t], 'maintain_pace'))).toEqual(['case']);
+  });
+});
+
+describe('Multiple genres', () => {
+  // CURRENT is Test Genre One / Test Family X.
+  const both = makeTrack({ id: 'both', genres: ['Test Genre Two', 'Test Genre One'], genre_families: ['Test Family Y', 'Test Family X'] });
+  const other = makeTrack({ id: 'other', genres: ['Test Genre Two'], genre_families: ['Test Family Y'] });
+
+  it('same-genre pathways accept a track sharing any one genre', () => {
+    const r = recommend(CURRENT, [CURRENT, both, other], 'maintain_pace');
+    expect(ids(r)).toEqual(['both']);
+    expect(r.recommendations[0].reasons).toContain('Genre: shares Test Genre One (Test Genre Two, Test Genre One)');
+  });
+
+  it('genre switch rejects a track that shares any family', () => {
+    const r = recommend(CURRENT, [CURRENT, both, other], 'genre_switch');
+    expect(ids(r)).toEqual(['other']);
+  });
+
+  it('a multi-genre current track matches candidates in any of its genres', () => {
+    const r = recommend(both, [both, CURRENT, other], 'maintain_pace');
+    expect(ids(r).sort()).toEqual(['current', 'other']);
+  });
+
+  it('shows all genres joined with commas', () => {
+    const tagged = makeTrack({ id: 'tagged', genres: ['Test Genre One', 'Test Genre Three'] });
+    const r = recommend(CURRENT, [CURRENT, tagged], 'maintain_pace');
+    expect(r.recommendations[0].reasons).toContain('Genre: shares Test Genre One (Test Genre One, Test Genre Three)');
+    const single = recommend(CURRENT, [CURRENT, makeTrack({ id: 'single' })], 'maintain_pace');
+    expect(single.recommendations[0].reasons).toContain('Genre: same (Test Genre One)');
   });
 });
 

@@ -7,5 +7,6 @@ export type { CamelotKey } from './camelot';
 export { effectiveBpmDistance, bpmScore } from './bpm';
 export type { BpmMatch } from './bpm';
 export { isEnergyInRange, energyScore } from './energy';
+export { splitGenres, formatGenres, orderGenres, sharedLabels } from './genres';
 export { recommend, DEFAULT_PATHWAYS, DEFAULT_SCORING } from './recommend';
 export type { RecommendOptions } from './recommend';

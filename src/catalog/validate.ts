@@ -6,8 +6,11 @@
 //   - a missing title, artist, BPM or key is an error and stops the build;
 //   - a missing energy (star rating), genre, or genre family holds the row
 //     back: it stays in the CSV but is left out of the app until filled in.
-//     A blank genre family is first looked up in the genre-family mapping
-//     (config/genre-families.json), so a value typed in the CSV overrides it;
+//   - a genre cell can hold several genres ("EDM/Tech House", "EDM, Tech
+//     House"). With a blank genre_family cell, each genre is looked up in the
+//     genre-family mapping (config/genre-families.json); if any genre has no
+//     family the row is held back, so a genre switch is never judged on half
+//     the facts. Families typed in the CSV override the mapping;
 //   - a missing familiarity keeps the track out of the singalong pathway only;
 //   - vocal is optional and informational.
 //
@@ -16,6 +19,7 @@
 
 import type { Track } from '../engine/types.ts';
 import { parseCsv } from './csv.ts';
+import { orderGenres, splitGenres } from '../engine/genres.ts';
 
 export const COLUMNS = [
   'id',
@@ -43,8 +47,8 @@ export interface CatalogIssue {
   row: number;
   column?: Column;
   message: string;
-  /** For rows held back for want of a genre family: the genre that needs one. */
-  unmappedGenre?: string;
+  /** For rows held back for want of a genre family: the genres that need one. */
+  unmappedGenres?: string[];
 }
 
 export interface CatalogResult {
@@ -70,6 +74,8 @@ export type GenreFamilies = Record<string, string[]>;
 
 export interface ValidateOptions {
   genreFamilies?: GenreFamilies;
+  /** Broad genres (such as "EDM") listed after the specific ones, so "EDM/Tech House" shows as "Tech House, EDM". */
+  umbrellaGenres?: string[];
 }
 
 /**
@@ -216,8 +222,15 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
     let duration: number | null = null;
     if (get('duration_sec') !== '') duration = number('duration_sec', 1, 24 * 60 * 60, true);
 
-    const genre = get('genre');
-    const family = get('genre_family') || familyOf.get(genre.toLowerCase()) || '';
+    const genres = orderGenres(splitGenres(get('genre')), options.umbrellaGenres ?? []);
+    const typedFamilies = splitGenres(get('genre_family'));
+    const unmapped = typedFamilies.length > 0 ? [] : genres.filter((g) => !familyOf.has(g.toLowerCase()));
+    const families =
+      typedFamilies.length > 0
+        ? typedFamilies
+        : unmapped.length > 0
+          ? []
+          : [...new Set(genres.map((g) => familyOf.get(g.toLowerCase())!))];
     // Energy is the rekordbox star rating, 1 to 5. Empty or 0 means "not rated yet".
     const energy = get('energy') === '0' ? undefined : optionalNumber('energy', 1, 5, true);
     const familiarity = optionalNumber('familiarity', 1, 5, true);
@@ -234,28 +247,29 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
 
     const missingForApp = [
       energy === undefined ? 'energy (star rating)' : null,
-      genre === '' ? 'genre' : family === '' ? 'genre_family' : null,
+      genres.length === 0 ? 'genre' : families.length === 0 ? 'genre_family' : null,
     ].filter((x) => x !== null);
     if (missingForApp.length > 0) {
       heldBack.push({
         row,
         message: `held back: no ${missingForApp.join(' or ')}`,
-        unmappedGenre: genre !== '' && family === '' ? genre : undefined,
+        unmappedGenres: unmapped.length > 0 ? unmapped : undefined,
       });
       continue;
     }
 
-    for (const c of ['genre', 'genre_family'] as const) {
-      const spelling = c === 'genre' ? genre : family;
-      const seen = labelSpellings[c].get(spelling.toLowerCase());
-      if (!seen) {
-        labelSpellings[c].set(spelling.toLowerCase(), { spelling, row });
-      } else if (seen.spelling !== spelling) {
-        warnings.push({
-          row,
-          column: c,
-          message: `${c} "${spelling}" differs only in capitals from "${seen.spelling}" (row ${seen.row}). They are treated as the same.`,
-        });
+    for (const [c, labels] of [['genre', genres], ['genre_family', families]] as const) {
+      for (const spelling of labels) {
+        const seen = labelSpellings[c].get(spelling.toLowerCase());
+        if (!seen) {
+          labelSpellings[c].set(spelling.toLowerCase(), { spelling, row });
+        } else if (seen.spelling !== spelling) {
+          warnings.push({
+            row,
+            column: c,
+            message: `${c} "${spelling}" differs only in capitals from "${seen.spelling}" (row ${seen.row}). They are treated as the same.`,
+          });
+        }
       }
     }
 
@@ -268,8 +282,8 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
       bpm_half_double_ok: halfDouble!,
       key_camelot: key!,
       duration_sec: duration,
-      genre,
-      genre_family: family,
+      genres,
+      genre_families: families,
       energy: energy!,
       vocal: vocal ?? null,
       familiarity: familiarity ?? null,
