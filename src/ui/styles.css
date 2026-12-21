@@ -473,6 +473,75 @@ details > summary {
 #results > .ghost.wide {
   margin-top: 12px;
 }
+.results-note {
+  margin: -4px 4px 12px;
+  color: var(--dim);
+  font-size: var(--t-s);
+  max-width: 60ch;
+}
+.results-sub {
+  color: var(--dim);
+  font-weight: 500;
+  font-size: var(--t-m);
+}
+.rec-foot-end {
+  justify-content: flex-end;
+}
+
+/* ---------- Compatible keys (on the playing-now card) ---------- */
+.keys {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.keys-label {
+  margin: 0 0 6px;
+  color: var(--dim);
+  font-size: var(--t-s);
+}
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.key-opt {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'code count' 'move move';
+  column-gap: 6px;
+  align-items: baseline;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  border: 2px solid var(--k);
+  background: var(--panel);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.key-opt.on {
+  background: var(--k);
+  color: var(--booth);
+}
+.key-code {
+  grid-area: code;
+  font-weight: 800;
+  font-stretch: 75%;
+}
+.key-count {
+  grid-area: count;
+  justify-self: end;
+  font-size: var(--t-s);
+  opacity: 0.8;
+}
+.key-move {
+  grid-area: move;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
 
 /* ---------- Pathway bar (thumb zone) ---------- */
 .pathways {

@@ -19,6 +19,7 @@ The user is a working DJ who mixes harmonically (Camelot), keeps tempo within a 
 | Pull back | same genre | -1 to -0.5 (one star down) | none |
 | Singalong | same genre | within +/-0.5 | candidate must have `familiarity >= 4` |
 | Genre switch | different genre family | within +/-1 | wider BPM tolerance, half/double-time allowed |
+| Best next (default, not a button) | any genre, closeness scored | within +/-1 | shown before a pathway is chosen (see 5.8) |
 
 Owner decision (Dec 2026): energy is the rekordbox star rating on a 1 to 5 scale, so the ranges above are half the original 1 to 10 ranges. The vocal flag has no source and is not required by any pathway.
 
@@ -95,11 +96,21 @@ Every recommendation returns `reasons[]`, plain English, e.g. "Key: 8A to 9A (ad
 ### 5.7 Empty results
 If a pathway returns fewer than 10 options, show what exists and a hint naming the binding constraint (for example "No same-genre tracks within +/-4 BPM and a compatible key. Try relaxed key mode or add tracks to the catalog.").
 
+### 5.8 Compatible keys and Best next
+Owner decision (Dec 2026): the app supports the DJ's own choices instead of deciding everything.
+- **Compatible keys.** The playing-now card lists the keys worth mixing into, each with the number of unplayed tracks in it. Two groups:
+  - Mixes (the moves scored in 5.1): same key, +1 and -1, relative, +2 energy boost, the two diagonals.
+  - Your moves (the owner's): +3, +5 and +7 numbers clockwise on the wheel, same letter. Steps are Camelot numbers, not semitones. These are listed for the DJ to choose and are never used to rank tracks.
+  - Example for 8A: 8A, 9A, 7A, 8B, 10A, 9B, 7B, then 11A, 1A, 3A.
+- **Tracks in a key.** Tapping a key lists every unplayed track in it, closest BPM first (half/double time only when the track is marked), with the BPM gap and energy change. No cut-off and no ranking.
+- **Best next.** As soon as a track is selected, a ranked list shows without choosing a direction. It uses the normal scoring (5.5) with: any genre allowed, energy change within +/-1, BPM within 4, and a pathway term for genre closeness (same genre 1, shared family 0.5, different family 0). Choosing a pathway replaces it; tapping the chosen pathway again goes back to it.
+
 ## 6. Features in v1
 
 1. **Track input:** search the catalog by title or artist; manual entry form for tracks not in the catalog (BPM, key, duration, genre, energy, vocal). Manual entries can be saved to the local catalog.
 2. **Track card** with editable fields and a visible "verified / unverified" marker.
-3. **Pathway selector** (five buttons) shown before results.
+3. **Pathway selector** (five buttons). Before one is chosen, the Best next list shows (5.8).
+   Compatible keys on the track card, each tappable to list the tracks in that key (5.8).
 4. **Results list:** top 3, "show 10" expander, per-option reasons, BPM/energy deltas, Camelot relationship chip.
 5. **Set flow:** "Played this" button, session history, undo last.
 6. **Settings:** BPM tolerance, key strictness, weights (advanced), persisted locally.

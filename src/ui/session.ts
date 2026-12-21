@@ -27,18 +27,20 @@ export interface AppState {
   current: Track | null;
   /** Tracks played this set, oldest first. Never recommended again. */
   history: Track[];
-  /** Chosen after the current track. Results only show once this is set. */
+  /** Chosen after the current track. Until one is chosen, the Best next list shows. */
   pathway: PathwayId | null;
+  /** A key the DJ tapped in the compatible-keys list, to see the tracks in it. */
+  keyFilter: string | null;
   /** Show 10 results instead of 3. */
   expanded: boolean;
 }
 
-export const EMPTY_STATE: AppState = { current: null, history: [], pathway: null, expanded: false };
+export const EMPTY_STATE: AppState = { current: null, history: [], pathway: null, keyFilter: null, expanded: false };
 
 /**
  * Makes `track` the one playing now. The track that was playing goes into
- * history, so it will not be suggested again. The pathway is cleared, so the
- * DJ picks where to go next before seeing results.
+ * history, so it will not be suggested again. The pathway and key are
+ * cleared, so the Best next list shows until the DJ picks again.
  */
 export function play(state: AppState, track: Track): AppState {
   if (state.current?.id === track.id) return state;
@@ -47,19 +49,26 @@ export function play(state: AppState, track: Track): AppState {
     current: track,
     history: history.filter((t) => t.id !== track.id),
     pathway: null,
+    keyFilter: null,
     expanded: false,
   };
 }
 
 /** Steps back one track: the last played track becomes current again. */
 export function undo(state: AppState): AppState {
-  if (state.history.length === 0) return { ...state, current: null, pathway: null, expanded: false };
+  if (state.history.length === 0) return { ...state, current: null, pathway: null, keyFilter: null, expanded: false };
   const previous = state.history[state.history.length - 1];
-  return { current: previous, history: state.history.slice(0, -1), pathway: null, expanded: false };
+  return { current: previous, history: state.history.slice(0, -1), pathway: null, keyFilter: null, expanded: false };
 }
 
+/** Picks a direction. Tapping the chosen one again goes back to Best next. A tapped key is cleared. */
 export function choosePathway(state: AppState, pathway: PathwayId): AppState {
-  return { ...state, pathway, expanded: false };
+  return { ...state, pathway: state.pathway === pathway ? null : pathway, keyFilter: null, expanded: false };
+}
+
+/** Shows the tracks in a key. Tapping the same key again goes back to Best next. A chosen direction is cleared. */
+export function chooseKey(state: AppState, key: string): AppState {
+  return { ...state, keyFilter: state.keyFilter === key ? null : key, pathway: null, expanded: false };
 }
 
 /** Turns what the DJ set in settings into what the engine reads. */
@@ -133,7 +142,7 @@ export function restoreState(raw: unknown, byId: Map<string, Track>): AppState {
   const history = Array.isArray(r.history)
     ? r.history.map((id) => (typeof id === 'string' ? byId.get(id) : undefined)).filter((t): t is Track => !!t)
     : [];
-  return { current, history, pathway: null, expanded: false };
+  return { current, history, pathway: null, keyFilter: null, expanded: false };
 }
 
 /**

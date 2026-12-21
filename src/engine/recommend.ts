@@ -10,6 +10,9 @@
 //   4. Score each survivor from 0 to 1 on four things: key, BPM, energy, and a
 //      pathway-specific extra. Combine them with weights (default: key 35%,
 //      BPM 25%, energy 25%, pathway 15%).
+//      For Best next (the default list before a direction is picked), the
+//      pathway part is genre closeness: same genre 1, shared family 0.5,
+//      different family 0. Any genre may appear, closer ones rank higher.
 //   5. Sort best first, and attach plain-English reasons to every pick.
 //
 // This file has no UI or network code so it can be tested on its own.
@@ -60,7 +63,19 @@ function passesGenreRule(current: Track, candidate: Track, rule: PathwayConfig['
       return sharedLabels(current.genre_families, candidate.genre_families).length > 0;
     case 'different_family':
       return sharedLabels(current.genre_families, candidate.genre_families).length === 0;
+    case 'any':
+      return true;
   }
+}
+
+/**
+ * Best next's pathway score (SPEC 5.8): how close the candidate's genre is.
+ * 1 if it shares a genre, 0.5 if it only shares a genre family, 0 otherwise.
+ */
+export function genreCloseness(current: Track, candidate: Track): number {
+  if (sharedLabels(matchGenres(current), matchGenres(candidate)).length > 0) return 1;
+  if (sharedLabels(current.genre_families, candidate.genre_families).length > 0) return 0.5;
+  return 0;
 }
 
 /** Formats a change as "+2", "-1.5" or "0". */
@@ -128,8 +143,14 @@ export function recommend(
       key: scoring.keyScores[rel],
       bpm: bpmScore(bpm.distance, tolerance),
       energy: energyScore(energyDelta, pathway.energy, scoring.energyEdgeScore),
-      // Singalong rewards crowd familiarity (5/5 scores 1.0). Other pathways have no extra term.
-      path: minFamiliarity !== undefined ? (t.familiarity ?? 0) / 5 : 1,
+      // Singalong rewards crowd familiarity (5/5 scores 1.0). Best next rewards a
+      // close genre (see genreCloseness). Other pathways have no extra term.
+      path:
+        minFamiliarity !== undefined
+          ? (t.familiarity ?? 0) / 5
+          : pathway.genreRule === 'any'
+            ? genreCloseness(current, t)
+            : 1,
     };
     const score =
       weights.key * parts.key +
@@ -186,6 +207,11 @@ function pathwayReason(current: Track, t: Track, pathway: PathwayConfig): string
     return `Singalong: familiarity ${t.familiarity}/5`;
   }
   switch (pathway.genreRule) {
+    case 'any': {
+      const closeness = genreCloseness(current, t);
+      const how = closeness === 1 ? 'same' : closeness === 0.5 ? 'shared family' : 'different family';
+      return `Genre: ${how} (${displayGenres(t)})`;
+    }
     case 'different_family':
       return `Genre switch: ${formatGenres(current.genre_families)} to ${formatGenres(t.genre_families)} (${displayGenres(t)})`;
     case 'same_family':
@@ -231,7 +257,9 @@ function buildHint(
   const e = pathway.energy;
   const descriptions: Record<FilterStage['stage'], string> = {
     genre:
-      pathway.genreRule === 'different_family'
+      pathway.genreRule === 'any'
+        ? 'any genre'
+        : pathway.genreRule === 'different_family'
         ? `a genre family other than ${formatGenres(current.genre_families)}`
         : pathway.genreRule === 'same_family'
           ? `a shared genre family (${formatGenres(current.genre_families)})`

@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PATHWAYS,
   bpmScore,
+  compatibleKeys,
   effectiveBpmDistance,
   energyScore,
   keyRelationship,
   isKeyAllowed,
   parseCamelot,
   recommend,
+  tracksInKey,
   type PathwayId,
 } from '../src/engine';
 import { CATALOG, CURRENT, makeTrack } from './fixtures/tracks';
@@ -289,5 +291,66 @@ describe('Empty and short results', () => {
     const r = recommend(CURRENT, [CURRENT], 'energy_up');
     expect(r.recommendations).toHaveLength(0);
     expect(r.hint).toContain('no other unplayed tracks');
+  });
+});
+
+describe('Compatible keys', () => {
+  it('lists the classic moves, then the owner moves, for 8A', () => {
+    const keys = compatibleKeys('8A');
+    expect(keys.map((k) => k.code)).toEqual(['8A', '9A', '7A', '8B', '10A', '9B', '7B', '11A', '1A', '3A']);
+    expect(keys.filter((k) => k.group === 'owner').map((k) => k.move)).toEqual(['+3', '+5', '+7']);
+  });
+
+  it('wraps round the wheel', () => {
+    expect(compatibleKeys('12B')[1].code).toBe('1B');
+    expect(compatibleKeys('1A')[2].code).toBe('12A');
+    expect(compatibleKeys('11A').find((k) => k.move === '+3')?.code).toBe('2A');
+  });
+
+  it('returns nothing for an invalid key', () => {
+    expect(compatibleKeys('13C')).toEqual([]);
+  });
+});
+
+describe('Best next', () => {
+  const now = makeTrack({ id: 'bn-now' });
+  const same = makeTrack({ id: 'bn-same', bpm: 121 });
+  const family = makeTrack({ id: 'bn-family', bpm: 121, genres: ['Test Genre Two'] });
+  const other = makeTrack({ id: 'bn-other', bpm: 121, genres: ['Test Genre Three'], genre_families: ['Test Family Y'] });
+  const tooHot = makeTrack({ id: 'bn-hot', energy: 5 });
+  const tooFast = makeTrack({ id: 'bn-fast', bpm: 125 });
+  const played = makeTrack({ id: 'bn-played' });
+
+  it('allows any genre but ranks closer genres higher', () => {
+    const r = recommend(now, [now, other, family, same], 'best_next');
+    expect(ids(r)).toEqual(['bn-same', 'bn-family', 'bn-other']);
+    expect(r.recommendations.map((x) => x.parts.path)).toEqual([1, 0.5, 0]);
+    expect(r.recommendations[2].reasons.join(' ')).toContain('different family');
+  });
+
+  it('requires energy within 1 and BPM within 4, and skips played tracks', () => {
+    const r = recommend(now, [now, same, tooHot, tooFast, played], 'best_next', { history: [played] });
+    expect(ids(r)).toEqual(['bn-same']);
+  });
+});
+
+describe('Tracks in a key', () => {
+  const now = makeTrack({ id: 'k-now', bpm: 120 });
+  const near = makeTrack({ id: 'k-near', key_camelot: '9A', bpm: 121 });
+  const far = makeTrack({ id: 'k-far', key_camelot: '9A', bpm: 140 });
+  const half = makeTrack({ id: 'k-half', key_camelot: '9A', bpm: 61, bpm_half_double_ok: true });
+  const unmarked = makeTrack({ id: 'k-unmarked', key_camelot: '9A', bpm: 60 });
+  const otherKey = makeTrack({ id: 'k-other', key_camelot: '10A', bpm: 120 });
+  const played = makeTrack({ id: 'k-played', key_camelot: '9A', bpm: 120 });
+
+  it('lists every unplayed track in the key, closest BPM first, with no cut-off', () => {
+    const list = tracksInKey(now, [now, far, unmarked, half, near, otherKey, played], '9A', [played]);
+    expect(list.map((k) => k.track.id)).toEqual(['k-near', 'k-half', 'k-far', 'k-unmarked']);
+    expect(list[1].tempoMode).toBe('double');
+    expect(list[3].bpmGap).toBe(60);
+  });
+
+  it('returns nothing for an invalid key', () => {
+    expect(tracksInKey(now, [near], 'X')).toEqual([]);
   });
 });
