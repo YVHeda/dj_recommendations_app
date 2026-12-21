@@ -13,3 +13,10 @@ data/*.xml
 data/familiarity-suggestions.csv
 # GetSongBPM review file: a working file, only accepted rows change catalog.csv
 data/enrichment-suggestions.csv
+# graphify: these two hold absolute paths from your computer
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.graphify_*.json
+!graphify-out/.graphify_labels.json
+graphify-out/.graphify_*.txt
+graphify-out/.needs_update

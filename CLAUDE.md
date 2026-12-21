@@ -31,6 +31,13 @@ A mobile-first installable web app (PWA, used on Android via Chrome) for a worki
 - `npm run dev`, `npm run build`, `npm test`, `npm run build:catalog`, `npm run enrich`
 - Also: `npm run import:rekordbox`, `npm run familiarity:suggest`, `npm run familiarity:apply`, `npm run enrich:apply`
 
+## Knowledge graph (graphify)
+- `graphify-out/` maps the code and docs: `GRAPH_REPORT.md` (start here), `graph.json`, `graph.html`.
+- Use the graph before reading source files, to save tokens: `graphify query "<question>"` for broad questions, and `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`, `graphify outline FILE` for precise lookups. Then read only the lines they point to.
+- Keep it current: before opening each PR, a subagent runs `/graphify . --update` and commits the refreshed `graphify-out/` on the same branch. Code-only changes need no model calls; changed docs are re-read.
+- After each rebuild, replace em dashes in the generated `GRAPH_REPORT.md` and `graph.html` with hyphens.
+- `graphify-out/.graphify_python` and `.graphify_root` hold local paths and stay gitignored.
+
 ## Working agreement
 - Start each session by reading `SPEC.md` and `CHANGELOG.md`.
 - Build in the milestone order in `SPEC.md`. Do not start a milestone before the previous one passes its acceptance checks.
