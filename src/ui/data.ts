@@ -8,7 +8,7 @@
 
 import genreConfigJson from '../../config/genre-families.json';
 import { parseGenreConfig } from '../catalog/genre-config';
-import { validateCatalog, type CatalogResult } from '../catalog/validate';
+import { roundBpm, validateCatalog, type CatalogResult } from '../catalog/validate';
 import { slugify } from '../catalog/rekordbox';
 import type { Track } from '../engine/types';
 import { sanitizeSettings, type UiSettings } from './session';
@@ -127,7 +127,7 @@ export function addManualTrack(input: ManualTrackInput): Track {
     title: input.title,
     artist: input.artist,
     version: '',
-    bpm: input.bpm,
+    bpm: roundBpm(input.bpm),
     bpm_half_double_ok: false,
     key_camelot: input.key,
     duration_sec: null,

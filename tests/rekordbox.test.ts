@@ -74,7 +74,7 @@ describe('convertTracks', () => {
     expect(byId['test-artist-test-track-a-extended-mix-rb7']).toBeDefined();
   });
 
-  it('maps fields: key to Camelot, stars to energy, BPM tidied', () => {
+  it('maps fields: key to Camelot, stars to energy, BPM rounded to the nearest whole number', () => {
     expect(byId['test-artist-test-track-a-extended-mix'].fields).toEqual({
       title: 'Test Track A',
       artist: 'Test Artist',
@@ -85,7 +85,7 @@ describe('convertTracks', () => {
       genre: 'Test House',
       energy: '4',
     });
-    expect(byId['test-artist-test-track-b-friends'].fields).toMatchObject({ bpm: '100.5', energy: '' });
+    expect(byId['test-artist-test-track-b-friends'].fields).toMatchObject({ bpm: '101', energy: '' });
   });
 
   it('skips tracks rekordbox has not analysed or whose key it cannot read', () => {

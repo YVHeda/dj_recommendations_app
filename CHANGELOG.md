@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Changed
+- BPM is now a whole number, rounded to the nearest (127.5 and up becomes 128), by the owner's decision. The 156 decimal BPMs in `data/catalog.csv` were rounded (75 up, 81 down), along with the import state, so a re-import does not mistake them for owner edits. The rekordbox importer, the GetSongBPM apply step, CSV loading and manual entry all round the same way (`roundBpm` in `src/catalog/validate.ts`).
+
 ### Added
 - Compatible keys on the playing-now card (SPEC 5.8): the classic Camelot moves (same, +1, -1, relative, +2, diagonals) and the owner's own moves (+3, +5, +7 on the wheel), each with a count of unplayed tracks. Tapping a key lists every unplayed track in it, closest BPM first, with no ranking.
 - Best next: a ranked list shows as soon as a track is picked, before any direction. Any genre may appear; same genre scores highest, shared family next. Picking a direction replaces it, and tapping that direction again goes back.

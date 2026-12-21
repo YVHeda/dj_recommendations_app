@@ -96,6 +96,13 @@ describe('applyEnrichment', () => {
     expect(report.changed).toEqual([{ id: 'test-b', field: 'bpm', from: '174', to: '87' }]);
   });
 
+  it('rounds the bpm it writes to the nearest whole number', () => {
+    const r = [{ id: 'test-a', bpm: '124', key_camelot: '8A', verified: 'false' }];
+    const report = applyEnrichment(r, [header, line({ id: 'test-a', bpm_status: 'agree', key_status: 'agree', bpm: '123.6', key: '8A', accept: 'y' })].join('\n'), { all: false });
+    expect(report.verified).toEqual(['test-a']);
+    expect(r[0].bpm).toBe('124');
+  });
+
   it('never touches a row that is already verified', () => {
     const r = rows();
     const report = applyEnrichment(r, review, { all: false });

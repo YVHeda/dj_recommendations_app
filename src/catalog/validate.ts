@@ -61,6 +61,15 @@ export interface CatalogResult {
 }
 
 // Sanity limits. A BPM outside this range is almost certainly a typo.
+/**
+ * Owner decision (Dec 2026): BPM is kept as a whole number, rounded to the
+ * nearest (127.5 and up becomes 128). Every way a track enters the catalog
+ * (rekordbox import, GetSongBPM apply, CSV, manual entry) rounds the same way.
+ */
+export function roundBpm(n: number): number {
+  return Math.round(n);
+}
+
 export const BPM_MIN = 30;
 export const BPM_MAX = 300;
 
@@ -291,7 +300,7 @@ export function validateCatalog(csvText: string, options: ValidateOptions = {}):
       title: title!,
       artist: artist!,
       version: get('version'),
-      bpm: bpm!,
+      bpm: roundBpm(bpm!),
       bpm_half_double_ok: halfDouble!,
       key_camelot: key!,
       duration_sec: duration,

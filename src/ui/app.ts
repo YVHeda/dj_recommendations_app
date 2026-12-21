@@ -408,7 +408,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         <label class="field"><span>Title</span><input name="title" required value="${esc(prefillTitle)}"></label>
         <label class="field"><span>Artist</span><input name="artist" required></label>
         <div class="two">
-          <label class="field"><span>BPM</span><input name="bpm" type="number" min="30" max="300" step="0.1" inputmode="decimal" required></label>
+          <label class="field"><span>BPM</span><input name="bpm" type="number" min="30" max="300" step="1" inputmode="numeric" required></label>
           <label class="field"><span>Key</span><select name="key" required><option value="">Choose</option>${keys.map((k) => `<option value="${k}">${k} ${keyName(k)}</option>`).join('')}</select></label>
         </div>
         <fieldset><legend>Energy</legend><div class="seg five">${[1, 2, 3, 4, 5].map((e) => `<label><input type="radio" name="energy" value="${e}" ${e === 3 ? 'checked' : ''}><span>${e}</span></label>`).join('')}</div></fieldset>

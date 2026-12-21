@@ -9,6 +9,7 @@
 // Pure module: takes the file's text, returns rows. No file access.
 
 import { formatGenres, splitGenres } from '../engine/genres.ts';
+import { roundBpm } from './validate.ts';
 
 export interface RekordboxTrack {
   trackId: string;
@@ -133,8 +134,9 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+// BPM is stored as a whole number, rounded to the nearest (see roundBpm).
 function formatBpm(n: number): string {
-  return String(Math.round(n * 100) / 100);
+  return String(roundBpm(n));
 }
 
 /**

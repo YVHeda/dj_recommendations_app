@@ -33,7 +33,7 @@ Requires Node 22.18 or later (the build script runs TypeScript directly).
 
 ## Importing from rekordbox
 1. In rekordbox: File > Export Collection in xml format.
-2. `npm run import:rekordbox -- path/to/rekordbox.xml` (add `--dry-run` to preview). Title, artist, mix, BPM, key (converted to Camelot), length, genre and star rating (energy, 1 to 5) are merged into `data/catalog.csv`, one row per version.
+2. `npm run import:rekordbox -- path/to/rekordbox.xml` (add `--dry-run` to preview). Title, artist, mix, BPM (rounded to the nearest whole number), key (converted to Camelot), length, genre and star rating (energy, 1 to 5) are merged into `data/catalog.csv`, one row per version.
 3. Fill `config/genre-families.json`:
    ```json
    {
