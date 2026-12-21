@@ -34,7 +34,7 @@ A mobile-first installable web app (PWA, used on Android via Chrome) for a worki
 ## Knowledge graph (graphify)
 - `graphify-out/` maps the code and docs: `GRAPH_REPORT.md` (start here), `graph.json`, `graph.html`.
 - Use the graph before reading source files, to save tokens: `graphify query "<question>"` for broad questions, and `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`, `graphify outline FILE` for precise lookups. Then read only the lines they point to.
-- Keep it current: before opening each PR, a subagent runs `/graphify . --update` and commits the refreshed `graphify-out/` on the same branch. Code-only changes need no model calls; changed docs are re-read.
+- Keep it current on every commit pushed to GitHub: before each push, a subagent runs `/graphify . --update`, and the refreshed `graphify-out/` goes into the same commit (or a follow-up commit on the same branch, before pushing). That way the next prompt always works from an up-to-date graph. Code-only changes need no model calls; changed docs are re-read.
 - After each rebuild, replace em dashes in the generated `GRAPH_REPORT.md` and `graph.html` with hyphens.
 - `graphify-out/.graphify_python` and `.graphify_root` hold local paths and stay gitignored.
 
