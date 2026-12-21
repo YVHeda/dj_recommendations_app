@@ -13,7 +13,8 @@
     "import:rekordbox": "node scripts/import-rekordbox.mjs",
     "familiarity:suggest": "node --env-file-if-exists=.env scripts/familiarity.mjs suggest",
     "familiarity:apply": "node scripts/familiarity.mjs apply",
-    "enrich:apply": "node scripts/enrich.mjs apply"
+    "enrich:apply": "node scripts/enrich.mjs apply",
+    "graph:update": "node scripts/graph-update.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
