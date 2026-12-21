@@ -33,11 +33,11 @@ A mobile-first installable web app (PWA, used on Android via Chrome) for a worki
 
 ## Knowledge graph (graphify)
 - `graphify-out/` maps the code and docs: `GRAPH_REPORT.md` (start here), `graph.json`, `graph.html`.
-- Use the graph before reading source files, to save tokens: `graphify query "<question>"` for broad questions, and `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`, `graphify outline FILE` for precise lookups. Then read only the lines they point to.
-- Keep it current on every commit pushed to GitHub, so the next prompt always works from an up-to-date graph. Before each push, refresh it and put the refreshed `graphify-out/` in the same commit (or a follow-up commit on the same branch):
-  - Code-only commits (most of them): run `npm run graph:update` directly. It uses graphify's own update command, which re-maps changed code with no model calls, so it costs almost nothing. No subagent.
-  - Commits that change docs (SPEC, CHANGELOG, README, HANDOFF, CLAUDE.md, index.html): a subagent runs `/graphify . --update`, because reading docs needs the model. Leave out `public/icons/` and `public/fonts/OFL.txt`.
-- After a `/graphify` rebuild, replace em dashes in the generated `GRAPH_REPORT.md` and `graph.html` with hyphens (`npm run graph:update` does this itself).
+- Start each session with `GRAPH_REPORT.md` instead of exploring folders.
+- For code questions, use the graph before reading files: `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`, `graphify outline FILE`, or `graphify query "<question>"` for broad ones. Then read only the lines they point to. For hard rules and decisions, read the doc itself: the graph only says where to look.
+- Before every push to GitHub, run `npm run graph:update` and commit `graphify-out/` with the change. It re-maps code with no model calls. No subagent.
+- Refresh the docs part only at the end of a milestone, before a release tag, or after a significant change to SPEC.md or CLAUDE.md: a subagent runs `/graphify . --update` once for the whole batch. Leave out `public/icons/` and `public/fonts/OFL.txt`, then replace em dashes in the generated `GRAPH_REPORT.md` and `graph.html`. Changelog-only edits do not need it.
+- If the graph and the code disagree, the code wins.
 - `graphify-out/.graphify_python` and `.graphify_root` hold local paths and stay gitignored.
 
 ## Working agreement
