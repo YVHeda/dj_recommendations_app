@@ -258,20 +258,20 @@
     "semantic_hash": "41af51193ff314849439b9c81c18c920"
   },
   "CHANGELOG.md": {
-    "mtime": 1797806662.4407015,
-    "seen": 1797873162.2758603,
-    "ast_hash": "71e1a55e32f47b5ce9f11501f45e4150",
-    "semantic_hash": "71e1a55e32f47b5ce9f11501f45e4150"
+    "mtime": 1797873270.8392432,
+    "seen": 1797873648.2212987,
+    "ast_hash": "aa585f38e7ab12026a7281ed418f7a7a",
+    "semantic_hash": "aa585f38e7ab12026a7281ed418f7a7a"
   },
   "CLAUDE.md": {
-    "mtime": 1797806694.286878,
-    "seen": 1797873162.2758615,
-    "ast_hash": "164a009227257099397ba8c53b2873d4",
-    "semantic_hash": "164a009227257099397ba8c53b2873d4"
+    "mtime": 1797873502.642512,
+    "seen": 1797873648.2213025,
+    "ast_hash": "f3d51a677aaee4a38ff61a3802dcfdaa",
+    "semantic_hash": "f3d51a677aaee4a38ff61a3802dcfdaa"
   },
   "HANDOFF.md": {
-    "mtime": 1797806694.2880285,
-    "seen": 1797873162.2758625,
+    "mtime": 1797873270.8407497,
+    "seen": 1797873708.7764997,
     "ast_hash": "032ee2171e69bdaf9aa2181ce78d18ed",
     "semantic_hash": "032ee2171e69bdaf9aa2181ce78d18ed"
   },
