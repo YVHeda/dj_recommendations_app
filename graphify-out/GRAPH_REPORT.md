@@ -1,7 +1,7 @@
 # Graph Report - dj_recommendations_app  (2026-12-21)
 
 ## Corpus Check
-- 50 files · ~74,982 words
+- 50 files · ~75,038 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 3, .csv 3, .woff2 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 120,782 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `78d6d2cc`
+- Built from commit: `3ca14d70`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -41,8 +41,8 @@
 1. `startApp()` - 41 edges
 2. `recommend()` - 20 edges
 3. `suggest()` - 15 edges
-4. `esc()` - 14 edges
-5. `Track` - 14 edges
+4. `Track` - 14 edges
+5. `esc()` - 14 edges
 6. `suggest()` - 13 edges
 7. `compilerOptions` - 13 edges
 8. `parseCsv()` - 12 edges
@@ -50,16 +50,16 @@
 10. `keyColor()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `apply()` --calls--> `readCatalogRows()`  [EXTRACTED]
-  scripts/enrich.mjs → src/catalog/merge.ts
-- `apply()` --calls--> `toCsv()`  [EXTRACTED]
-  scripts/enrich.mjs → src/catalog/merge.ts
 - `suggest()` --calls--> `artistCandidates()`  [EXTRACTED]
   scripts/enrich.mjs → src/catalog/familiarity.ts
 - `suggest()` --calls--> `cleanTitle()`  [EXTRACTED]
   scripts/enrich.mjs → src/catalog/familiarity.ts
 - `suggest()` --calls--> `matchQuality()`  [EXTRACTED]
   scripts/enrich.mjs → src/catalog/familiarity.ts
+- `apply()` --calls--> `readCatalogRows()`  [EXTRACTED]
+  scripts/enrich.mjs → src/catalog/merge.ts
+- `suggest()` --calls--> `readCatalogRows()`  [EXTRACTED]
+  scripts/enrich.mjs → src/catalog/merge.ts
 
 ## Import Cycles
 - None detected.

@@ -2,10 +2,12 @@
 
 A mobile-first installable web app (PWA) that helps a working DJ pick the next track. You choose what you want to do to the room first (energy up, maintain pace, pull back, singalong, or genre switch), and the app ranks options from your own catalog by harmonic key (Camelot), BPM and energy, with a plain-English reason for each pick.
 
+**Live app:** [https://yvheda.github.io/dj_recommendations_app/](https://yvheda.github.io/dj_recommendations_app/). Anyone can open it, no sign-in needed. It loads the owner's catalog (metadata only, no audio); Settings can switch to a synthetic demo catalog. Your set and settings are saved only in your own browser.
+
 Status: milestones M1 to M5 complete (engine, catalog pipeline with rekordbox importer, mobile UI, install and offline use, BPM and key cross-check). Next: M6, the v0.1.0 release.
 
 ## Install on Android
-1. Open the app's GitHub Pages address in Chrome on your phone.
+1. Open https://yvheda.github.io/dj_recommendations_app/ in Chrome on your phone.
 2. Chrome menu > Add to Home screen (or Install app).
 3. Open it once with a connection, then reload. Settings should say "Saved on this device: works with no signal". From then on it works in airplane mode.
 
