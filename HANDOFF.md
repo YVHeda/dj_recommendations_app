@@ -106,7 +106,7 @@ Next round of questions:
 - 1,453 tracks in the export.
 - 1,398 imported into `data/catalog.csv`.
 - 1,373 published to the app; 25 held back.
-- Familiarity is blank for every track, so singalong returns nothing until the Last.fm step runs.
+- Familiarity is blank for every track, so singalong returns nothing. The Last.fm step is deferred (see Next steps).
 - Every track is `verified=false` until the GetSongBPM step runs.
 
 **Untested:**
@@ -139,7 +139,7 @@ Next round of questions:
   - `data/sample-catalog.csv` (synthetic demo)
 
 ## Next steps
-1. **Familiarity**, on the owner's computer:
+1. **Familiarity: to be developed (deferred 2026-12-21).** The owner paused this step because Last.fm's sign-up asked for a subscription. Singalong returns nothing until familiarity is filled, either by this step or by the owner rating tracks in `data/catalog.csv`. When it resumes, on the owner's computer:
    1. Put `LASTFM_API_KEY` in `.env`.
    2. Run `npm run familiarity:suggest`.
    3. Review `data/familiarity-suggestions.csv`.

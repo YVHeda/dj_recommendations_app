@@ -13,6 +13,9 @@ All notable changes to this project are documented here. Versions follow semanti
   - Endpoint and reply fields checked against https://getsongbpm.com/api. The published key (`key_of`) is used, with Open Key (`open_key`) as a fallback.
   - Credits for GetSongBPM and Last.fm at the foot of the settings sheet, and in the README (GetSongBPM requires the backlink).
 
+### Deferred
+- Last.fm familiarity run: to be developed. The owner paused it because Last.fm's sign-up asked for a subscription. Until familiarity is filled, the singalong pathway returns no tracks; the other four pathways are unaffected.
+
 ### Fixed
 - Last.fm: a lookup that fails (network, rate limit) is no longer cached as "not found"; it shows as `lookup failed` and the next run asks again.
 - Last.fm: a match found with only the first artist is graded `check`, not `close`.
