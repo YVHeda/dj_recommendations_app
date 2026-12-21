@@ -22,6 +22,7 @@
 import { effectiveBpmDistance } from '../engine/bpm.ts';
 import { parseCsv } from './csv.ts';
 import { toCamelot } from './rekordbox.ts';
+import { roundBpm } from './validate.ts';
 
 /** BPM gap still counted as agreement: track BPMs are often rounded differently. */
 export const BPM_AGREE_WITHIN = 1;
@@ -128,7 +129,7 @@ export function proposedValues(
   theirs: GetSongBpmTrack | null,
 ): { bpm: string; key: string } {
   return {
-    bpm: ours.bpm !== '' ? ours.bpm : theirs?.bpm != null ? String(theirs.bpm) : '',
+    bpm: ours.bpm !== '' ? ours.bpm : theirs?.bpm != null ? String(roundBpm(theirs.bpm)) : '',
     key: ours.key !== '' ? ours.key : (theirs?.key ?? ''),
   };
 }
@@ -234,7 +235,8 @@ export function applyEnrichment(
       report.invalid.push({ id: s.id, problem: `key "${s.key}" must be a Camelot code from 1A to 12B` });
       continue;
     }
-    for (const [field, value] of [['bpm', s.bpm], ['key_camelot', key]] as const) {
+    // BPM is stored as a whole number, rounded to the nearest (see roundBpm).
+    for (const [field, value] of [['bpm', String(roundBpm(bpm))], ['key_camelot', key]] as const) {
       if ((row[field] ?? '') !== value) {
         report.changed.push({ id: s.id, field, from: row[field] ?? '', to: value });
         row[field] = value;

@@ -69,6 +69,11 @@ describe('Catalog validation', () => {
     expect(tracks[0].vocal).toBe(true);
   });
 
+  it('rounds BPM to the nearest whole number', () => {
+    const bpms = ['127.4', '127.5', '127.6', '128'].map((bpm) => validateCatalog(csv(row({ bpm }))).tracks[0].bpm);
+    expect(bpms).toEqual([127, 128, 128, 128]);
+  });
+
   it('normalizes lowercase keys', () => {
     expect(validateCatalog(csv(row({ key_camelot: '12b' }))).tracks[0].key_camelot).toBe('12B');
   });

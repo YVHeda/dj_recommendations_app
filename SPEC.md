@@ -37,7 +37,7 @@ Reference scenario for the genre-switch pathway: moving from Pitbull "Hotel Room
 | title | string | |
 | artist | string | |
 | version | string | e.g. Original Mix, Radio Edit. Version matters for BPM, key and duration. |
-| bpm | number | as played |
+| bpm | whole number | as played, rounded to the nearest whole number (owner decision, Dec 2026; 127.5 and up becomes 128) |
 | bpm_half_double_ok | bool | true if the track can be mixed at half or double its tempo |
 | key_camelot | string | `1A` to `12B` |
 | duration_sec | integer | |
