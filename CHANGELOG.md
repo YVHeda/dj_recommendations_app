@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Versions follow semanti
 ## [Unreleased]
 
 ### Added
+- Knowledge graph of the code and docs in `graphify-out/` (built with graphify): `GRAPH_REPORT.md` (overview, core functions, communities), `graph.json` (queryable) and `graph.html` (open in a browser). Code is mapped structurally; the six main docs were read by the model. App icons and the font licence were left out. A subagent refreshes it with `/graphify . --update` as development continues (see `CLAUDE.md`).
 - M5 BPM and key cross-check against GetSongBPM (`npm run enrich`, `npm run enrich:apply`):
   - Scope changed from SPEC by the owner's decision: the rekordbox importer already supplies BPM and key for every row, so instead of only filling gaps, every unverified track is compared with GetSongBPM and graded (BPM: agree within 1, half/double, differs; key: agree, relative, differs). Gaps are still filled.
   - Review file `data/enrichment-suggestions.csv` (gitignored), disagreements first. The owner types the BPM and key they trust and marks rows; apply writes those and sets `verified`. `--all` only takes unmarked rows where both sources agree. Verified rows are never touched.
