@@ -74,3 +74,48 @@ const RELATIONSHIP_LABELS: Record<KeyRelationship, string> = {
 export function relationshipLabel(rel: KeyRelationship): string {
   return RELATIONSHIP_LABELS[rel];
 }
+
+/** Moves `steps` numbers clockwise round the wheel (negative goes back). 12 + 1 wraps to 1. */
+function addSteps(n: number, steps: number): number {
+  return ((((n - 1 + steps) % 12) + 12) % 12) + 1;
+}
+
+/**
+ * A key the DJ could move to from the track playing now.
+ * - group 'classic': the moves the app scores (SPEC 5.1).
+ * - group 'owner': the owner's own moves (+3, +5, +7 on the wheel). Listed
+ *   for the DJ to choose, never used to rank tracks (SPEC 5.8).
+ */
+export interface KeyMove {
+  code: string;
+  /** Short name for the move, such as "+1", "relative" or "+7". */
+  move: string;
+  /** Plain description, such as "adjacent" or "+3 on the wheel". */
+  label: string;
+  group: 'classic' | 'owner';
+}
+
+/**
+ * Every key worth considering after `code`, in the order a DJ would scan them:
+ * same key, one step either way, relative major/minor, the +2 energy boost,
+ * the two diagonals, then the owner's +3, +5 and +7 (same letter, clockwise).
+ * Returns an empty list for an invalid code.
+ */
+export function compatibleKeys(code: string): KeyMove[] {
+  const k = parseCamelot(code);
+  if (!k) return [];
+  const other = k.letter === 'A' ? 'B' : 'A';
+  const at = (steps: number, letter: 'A' | 'B') => `${addSteps(k.number, steps)}${letter}`;
+  return [
+    { code: at(0, k.letter), move: 'same', label: RELATIONSHIP_LABELS.same, group: 'classic' },
+    { code: at(1, k.letter), move: '+1', label: RELATIONSHIP_LABELS.adjacent, group: 'classic' },
+    { code: at(-1, k.letter), move: '-1', label: RELATIONSHIP_LABELS.adjacent, group: 'classic' },
+    { code: at(0, other), move: 'relative', label: RELATIONSHIP_LABELS.relative, group: 'classic' },
+    { code: at(2, k.letter), move: '+2', label: RELATIONSHIP_LABELS.energy_boost, group: 'classic' },
+    { code: at(1, other), move: '+1 diag', label: RELATIONSHIP_LABELS.diagonal, group: 'classic' },
+    { code: at(-1, other), move: '-1 diag', label: RELATIONSHIP_LABELS.diagonal, group: 'classic' },
+    { code: at(3, k.letter), move: '+3', label: '+3 on the wheel', group: 'owner' },
+    { code: at(5, k.letter), move: '+5', label: '+5 on the wheel', group: 'owner' },
+    { code: at(7, k.letter), move: '+7', label: '+7 on the wheel', group: 'owner' },
+  ];
+}

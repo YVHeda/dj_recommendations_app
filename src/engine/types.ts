@@ -43,15 +43,18 @@ export type PathwayId =
   | 'maintain_pace'
   | 'pull_back'
   | 'singalong'
-  | 'genre_switch';
+  | 'genre_switch'
+  /** The default ranking shown before the DJ picks a direction. Not a button. */
+  | 'best_next';
 
 /**
  * How a pathway treats genre:
  * - same_genre: candidate shares at least one genre with the current track.
  * - same_family: candidate shares at least one genre family with the current track.
  * - different_family: candidate shares no genre family with the current track.
+ * - any: every genre passes; genre closeness is scored instead (Best next).
  */
-export type GenreRule = 'same_genre' | 'same_family' | 'different_family';
+export type GenreRule = 'same_genre' | 'same_family' | 'different_family' | 'any';
 
 export interface EnergyRule {
   /** Lowest allowed energy change (candidate minus current). */

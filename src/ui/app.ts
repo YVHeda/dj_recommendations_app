@@ -5,12 +5,15 @@
 // through esc() first, because an imported CSV could contain anything.
 
 import { DEFAULT_PATHWAYS, recommend } from '../engine/recommend';
+import { tracksInKey, type KeyTrack } from '../engine/browse';
+import { compatibleKeys, type KeyMove } from '../engine/camelot';
 import { displayGenres } from '../engine/genres';
 import type { KeyRelationship, PathwayId, Recommendation, Track } from '../engine/types';
 import { addManualTrack, familyFor, importCsv, knownFamilies, loadCatalog, store, type LoadedCatalog } from './data';
 import {
   DEFAULT_SETTINGS,
   EMPTY_STATE,
+  chooseKey,
   choosePathway,
   engineSettings,
   play,
@@ -24,15 +27,17 @@ import {
 } from './session';
 import { keyColor, keyName, wheelSvg } from './wheel';
 
-const PATHWAY_ORDER: PathwayId[] = ['energy_up', 'maintain_pace', 'pull_back', 'singalong', 'genre_switch'];
-const PATHWAY_SHORT: Record<PathwayId, string> = {
+// The direction buttons. Best next is not one: it shows until a direction is picked.
+type ButtonPathway = Exclude<PathwayId, 'best_next'>;
+const PATHWAY_ORDER: ButtonPathway[] = ['energy_up', 'maintain_pace', 'pull_back', 'singalong', 'genre_switch'];
+const PATHWAY_SHORT: Record<ButtonPathway, string> = {
   energy_up: 'Energy up',
   maintain_pace: 'Maintain',
   pull_back: 'Pull back',
   singalong: 'Singalong',
   genre_switch: 'Genre switch',
 };
-const PATHWAY_GLYPH: Record<PathwayId, string> = {
+const PATHWAY_GLYPH: Record<ButtonPathway, string> = {
   energy_up: '↑',
   maintain_pace: '=',
   pull_back: '↓',
@@ -135,7 +140,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       $('#now').innerHTML = `
       <div class="empty">
         <p class="empty-lead">Search for the track that's playing.</p>
-        <p>Then pick where to take the room, and get the next three options with the reason for each.</p>
+        <p>You'll see the best next tracks and the keys that mix with it. Tap a key to browse it, or pick a direction to narrow the list.</p>
         <button type="button" class="ghost" data-action="open-manual">Not in your catalog? Add it by hand</button>
       </div>`;
       return;
@@ -155,7 +160,30 @@ export async function startApp(root: HTMLElement): Promise<void> {
       </div>
       <p class="genres">${esc(displayGenres(t))}</p>
       <p class="verify ${t.verified ? 'is-verified' : ''}">${t.verified ? 'BPM and key verified' : 'BPM and key not verified yet'}</p>
+      ${keyOptions(t)}
     </article>`;
+  }
+
+  // ---------- Compatible keys ----------
+  // Every key worth mixing into, with how many unplayed tracks sit in it.
+  // Tapping one lists those tracks; the DJ makes the call.
+  function keyOptions(t: Track): string {
+    const moves = compatibleKeys(t.key_camelot);
+    if (!moves.length) return '';
+    const button = (m: KeyMove) => {
+      const count = tracksInKey(t, catalog.tracks, m.code, state.history).length;
+      const on = state.keyFilter === m.code;
+      const name = keyName(m.code);
+      return `<button type="button" class="key-opt${on ? ' on' : ''}" style="--k:${keyColor(m.code)}" data-action="key" data-key="${esc(m.code)}" aria-pressed="${on}" title="${esc(`${m.code} ${name}: ${m.label}`)}" aria-label="${esc(`${m.code}, ${name}, ${m.label}, ${count} track${count === 1 ? '' : 's'}`)}">
+        <span class="key-code">${esc(m.code)}</span><span class="key-move">${esc(m.move)}</span><span class="key-count">${count}</span>
+      </button>`;
+    };
+    const group = (label: string, list: KeyMove[]) =>
+      list.length ? `<p class="keys-label">${label}</p><div class="key-row">${list.map(button).join('')}</div>` : '';
+    return `<div class="keys" role="group" aria-label="Compatible keys">
+      ${group('Mixes', moves.filter((m) => m.group === 'classic'))}
+      ${group('Your moves', moves.filter((m) => m.group === 'owner'))}
+    </div>`;
   }
 
   // ---------- Pathway bar ----------
@@ -186,36 +214,31 @@ export async function startApp(root: HTMLElement): Promise<void> {
       el.innerHTML = '';
       return;
     }
-    if (!state.pathway) {
-      el.innerHTML = `<p class="prompt">Where do you want to take the room? Pick a direction below.</p>`;
+    if (state.keyFilter) {
+      renderKeyTracks(el, state.current, state.keyFilter);
       return;
     }
-    const result = recommend(state.current, catalog.tracks, state.pathway, {
+    // No direction picked yet: show Best next, ranked across all genres.
+    const pathway: PathwayId = state.pathway ?? 'best_next';
+    const result = recommend(state.current, catalog.tracks, pathway, {
       history: state.history,
       settings: engineSettings(settings),
     });
     const all = result.recommendations;
     const shown = all.slice(0, state.expanded ? 10 : 3);
-    const label = DEFAULT_PATHWAYS[state.pathway].label;
+    const label = DEFAULT_PATHWAYS[pathway].label;
     const items = shown
       .map(
         (r) => `
       <li class="rec" style="--k:${keyColor(r.track.key_camelot)}">
-        <div class="rec-head">
-          ${keyChip(r.track.key_camelot)}
-          <div class="rec-names">
-            <h3 class="rec-title">${esc(r.track.title)}</h3>
-            <p class="rec-artist">${trackLine(r.track)}</p>
-          </div>
-          <div class="rec-bpm"><span>${fmtBpm(r.track.bpm)}</span><span class="unit">BPM</span>${energyPips(r.track.energy)}</div>
-        </div>
+        ${recHead(r.track)}
         <p class="rec-why">${esc(summary(r))}</p>
         <div class="rec-foot">
           <details>
             <summary>Why this track</summary>
             <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           </details>
-          <button type="button" class="primary" data-action="play" data-id="${esc(r.track.id)}" aria-label="Played this: ${esc(r.track.title)}">Played this</button>
+          ${playButton(r.track)}
         </div>
       </li>`,
       )
@@ -225,10 +248,62 @@ export async function startApp(root: HTMLElement): Promise<void> {
         ? `<button type="button" class="ghost wide" data-action="expand">Show ${all.length} options</button>`
         : '';
     const hint = result.hint && shown.length === all.length ? `<p class="hint">${esc(result.hint)}</p>` : '';
+    const note =
+      pathway === 'best_next'
+        ? `<p class="results-note">Any genre, closest genre ranked higher. Pick a direction below or tap a key above to choose yourself.</p>`
+        : '';
     el.innerHTML = `
       <h2 class="results-title">${esc(label)}</h2>
+      ${note}
       ${shown.length ? `<ol class="recs">${items}</ol>` : ''}
       ${hint}${more}`;
+  }
+
+  function recHead(t: Track): string {
+    return `<div class="rec-head">
+          ${keyChip(t.key_camelot)}
+          <div class="rec-names">
+            <h3 class="rec-title">${esc(t.title)}</h3>
+            <p class="rec-artist">${trackLine(t)}</p>
+          </div>
+          <div class="rec-bpm"><span>${fmtBpm(t.bpm)}</span><span class="unit">BPM</span>${energyPips(t.energy)}</div>
+        </div>`;
+  }
+
+  function playButton(t: Track): string {
+    return `<button type="button" class="primary" data-action="play" data-id="${esc(t.id)}" aria-label="Played this: ${esc(t.title)}">Played this</button>`;
+  }
+
+  // Tracks in a tapped key: no ranking, closest tempo first, gaps shown.
+  function keyTrackLine(k: KeyTrack): string {
+    const gap = Math.round(k.bpmGap * 10) / 10;
+    const bpm = k.tempoMode !== 'normal' ? `${k.tempoMode} time, gap ${gap} BPM` : gap === 0 ? 'same BPM' : `${signed(k.track.bpm - (state.current?.bpm ?? 0))} BPM`;
+    const energy = k.energyChange === 0 ? 'same energy' : `energy ${signed(k.energyChange)}`;
+    return `${bpm}, ${energy}, ${displayGenres(k.track)}`;
+  }
+
+  function renderKeyTracks(el: HTMLElement, current: Track, key: string) {
+    const all = tracksInKey(current, catalog.tracks, key, state.history);
+    const shown = state.expanded ? all : all.slice(0, 10);
+    const items = shown
+      .map(
+        (k) => `
+      <li class="rec" style="--k:${keyColor(k.track.key_camelot)}">
+        ${recHead(k.track)}
+        <p class="rec-why">${esc(keyTrackLine(k))}</p>
+        <div class="rec-foot rec-foot-end">${playButton(k.track)}</div>
+      </li>`,
+      )
+      .join('');
+    const more =
+      !state.expanded && all.length > shown.length
+        ? `<button type="button" class="ghost wide" data-action="expand">Show all ${all.length}</button>`
+        : '';
+    el.innerHTML = `
+      <h2 class="results-title">Tracks in ${esc(key)} <span class="results-sub">${esc(keyName(key))}</span></h2>
+      <p class="results-note">${all.length} unplayed, closest BPM first. Not ranked: you choose.</p>
+      ${all.length ? `<ol class="recs">${items}</ol>` : `<p class="hint">None of your unplayed tracks are in ${esc(key)}.</p>`}
+      ${more}`;
   }
 
   // ---------- Search ----------
@@ -406,6 +481,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
       }
       case 'pathway':
         commit(choosePathway(state, target.dataset.pathway as PathwayId));
+        $('#results').scrollIntoView({ block: 'nearest' });
+        break;
+      case 'key':
+        commit(chooseKey(state, target.dataset.key!));
         $('#results').scrollIntoView({ block: 'nearest' });
         break;
       case 'expand':

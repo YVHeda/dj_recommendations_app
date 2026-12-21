@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETTINGS,
   EMPTY_STATE,
+  chooseKey,
   choosePathway,
   engineSettings,
   play,
@@ -20,6 +21,25 @@ const b = makeTrack({ id: 'ui-b', title: 'Test Bravo', artist: 'Test Ärtist Two
 const c = makeTrack({ id: 'ui-c', title: 'Another Test', artist: 'Alpha Test Band' });
 
 describe('Session', () => {
+  it('tapping a key shows its tracks and clears the direction; tapping it again clears it', () => {
+    let s = choosePathway(play(EMPTY_STATE, a), 'energy_up');
+    s = chooseKey(s, '9A');
+    expect(s.keyFilter).toBe('9A');
+    expect(s.pathway).toBeNull();
+    expect(chooseKey(s, '9A').keyFilter).toBeNull();
+  });
+
+  it('picking a direction or playing a track clears the key', () => {
+    const s = chooseKey(play(EMPTY_STATE, a), '9A');
+    expect(choosePathway(s, 'pull_back').keyFilter).toBeNull();
+    expect(play(s, b).keyFilter).toBeNull();
+  });
+
+  it('tapping the chosen direction again goes back to Best next', () => {
+    const s = choosePathway(play(EMPTY_STATE, a), 'energy_up');
+    expect(choosePathway(s, 'energy_up').pathway).toBeNull();
+  });
+
   it('playing a track moves the previous one into history and clears the pathway', () => {
     let s = play(EMPTY_STATE, a);
     s = choosePathway(s, 'energy_up');
