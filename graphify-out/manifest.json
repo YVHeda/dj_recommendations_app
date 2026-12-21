@@ -36,10 +36,10 @@
     "semantic_hash": "af0f531e71c89ea00f04689fdd55547a"
   },
   "package.json": {
-    "mtime": 1797806662.456265,
-    "seen": 1797873162.275813,
-    "ast_hash": "d87bf0cbcec9c353d225d25ae0081121",
-    "semantic_hash": "d87bf0cbcec9c353d225d25ae0081121"
+    "mtime": 1797873978.029289,
+    "seen": 1797874003.3543923,
+    "ast_hash": "b4878065b7a5a30162aee53f1aa8a7e4",
+    "semantic_hash": ""
   },
   "scripts/build-catalog.mjs": {
     "mtime": 1797806662.456265,
@@ -264,10 +264,10 @@
     "semantic_hash": "aa585f38e7ab12026a7281ed418f7a7a"
   },
   "CLAUDE.md": {
-    "mtime": 1797873502.642512,
-    "seen": 1797873648.2213025,
-    "ast_hash": "f3d51a677aaee4a38ff61a3802dcfdaa",
-    "semantic_hash": "f3d51a677aaee4a38ff61a3802dcfdaa"
+    "mtime": 1797873986.8888414,
+    "seen": 1797874003.3545086,
+    "ast_hash": "0901ab3e2fc6ae090ebbdd4f662bc5a0",
+    "semantic_hash": ""
   },
   "HANDOFF.md": {
     "mtime": 1797873270.8407497,
@@ -292,5 +292,53 @@
     "seen": 1797873162.275866,
     "ast_hash": "dc1778f2a240e63302cd616ad5a7e692",
     "semantic_hash": "dc1778f2a240e63302cd616ad5a7e692"
+  },
+  "public/fonts/OFL.txt": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328434,
+    "ast_hash": "c1b3c77b7da58334c9009e587653b594",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-192.png": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328473,
+    "ast_hash": "2fa2460ddfafbcc3fd11d11ce66173ec",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-512.png": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328504,
+    "ast_hash": "935968a0c0de3e7c22b3e29f4ea20052",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-maskable-512.png": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.932853,
+    "ast_hash": "f2d9fa0ece6a9f473e832b3c3a28a84c",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-maskable.svg": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328556,
+    "ast_hash": "dfdd44fd4e5c41eb6679d12ba3e6b624",
+    "semantic_hash": ""
+  },
+  "public/icons/icon.svg": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328582,
+    "ast_hash": "90a4583aac864f37e120badfdb816ed9",
+    "semantic_hash": ""
+  },
+  "scripts/graph-update.mjs": {
+    "mtime": 1797874010.278309,
+    "seen": 1797874019.3089025,
+    "ast_hash": "c0bbf5dd8951b43e42e12dcb5ec1edce",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797806662.456265,
+    "seen": 1797873946.9328606,
+    "ast_hash": "cefe2ecfb45eddab4a1b281e0b2d6175",
+    "semantic_hash": ""
   }
 }

@@ -1,1 +1,16 @@
-{"0": "Familiarity and Enrich Scripts", "1": "Mobile UI and Session", "2": "Recommendation Engine Scoring", "3": "Project Rules and Data Decisions", "4": "Scoring Design and Milestones", "5": "Catalog Validation and Loading", "6": "CI Deploy Workflow", "7": "rekordbox Import and Merge", "8": "Package Manifest", "9": "Catalog Build and Import", "10": "TypeScript Config", "11": "Synthetic Test Data", "12": "No Copyrighted Audio", "13": "v1 Features", "14": "Service Worker"}
+{
+  "0": "Familiarity and Enrich Scripts",
+  "1": "Mobile UI and Session",
+  "2": "Recommendation Engine Scoring",
+  "3": "Project Rules and Data Decisions",
+  "4": "Scoring Design and Milestones",
+  "6": "CI Deploy Workflow",
+  "7": "rekordbox Import and Merge",
+  "8": "Package Manifest",
+  "9": "Catalog Build and Import",
+  "10": "TypeScript Config",
+  "11": "Synthetic Test Data",
+  "12": "No Copyrighted Audio",
+  "13": "v1 Features",
+  "14": "Service Worker"
+}
