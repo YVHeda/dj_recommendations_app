@@ -4,7 +4,7 @@ export { validateCatalog, formatIssue, genreFamilyLookup, COLUMNS, BPM_MIN, BPM_
 export type { CatalogIssue, CatalogResult, GenreFamilies, ValidateOptions } from './validate.ts';
 export type { GenreConfig } from './genre-config.ts';
 export { parseGenreConfig } from './genre-config.ts';
-export { parseRekordboxXml, convertTracks, toCamelot, ratingToStars, slugify, REKORDBOX_FIELDS } from './rekordbox.ts';
+export { parseRekordboxXml, convertTracks, toCamelot, ratingToStars, slugify, stripSiteLabels, UNKNOWN_ARTIST, REKORDBOX_FIELDS } from './rekordbox.ts';
 export type { RekordboxTrack, ImportedTrack, SkippedTrack, RekordboxField } from './rekordbox.ts';
 export { mergeImport, readCatalogRows, toCsv, knownTrackIds } from './merge.ts';
 export type { ImportState, MergeReport, MergeResult, KeptEdit } from './merge.ts';

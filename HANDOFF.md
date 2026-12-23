@@ -72,7 +72,7 @@ Next round of questions:
    - 1 with no key.
 
    Should the importer split "Artist - Title" titles, or will the owner fix them in rekordbox?
-3. **Junk version labels.** 55 tracks have `www.Songs.PK` as their version (rekordbox Mix field). Fix them in rekordbox, or have the importer drop known junk labels?
+3. **Junk version labels.** Resolved (Dec 2026): the importer drops website names from title, artist and mix. Five tracks now read "Unknown Artist" and need the real artist from the owner.
 4. **Duplicates.** 46 duplicate songs get ids with an `-rb<TrackID>` suffix. Remove the duplicates in rekordbox? *(count from compacted summary)*
 5. **Key strictness.** The spec's reference transition, Pitbull "Hotel Room Service" (9A) to Rihanna "Only Girl" (11A), is blocked in strict key mode. Should relaxed mode be the default for the owner?
 6. **Diagonal keys.** "Diagonal" currently allows both directions (for example 8A to 9B and 8A to 7B). Many DJs use only one. Keep both?

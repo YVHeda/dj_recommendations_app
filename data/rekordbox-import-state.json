@@ -560,10 +560,10 @@
     "energy": "1",
     "trackId": "11736600"
   },
-  "vishal-dadlani-jab-mila-tu-www-songs-pk": {
+  "vishal-dadlani-jab-mila-tu": {
     "title": "Jab Mila Tu",
     "artist": "Vishal Dadlani",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "168",
     "key_camelot": "8A",
     "duration_sec": "251",
@@ -1517,10 +1517,10 @@
     "energy": "2",
     "trackId": "30201577"
   },
-  "wajid-sunidhi-chauhan-suzzane-right-now-now-www-songs-pk": {
+  "wajid-sunidhi-chauhan-suzzane-right-now-now": {
     "title": "Right Now Now",
     "artist": "Wajid, Sunidhi Chauhan & Suzzane",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "126",
     "key_camelot": "4A",
     "duration_sec": "246",
@@ -1616,10 +1616,10 @@
     "energy": "5",
     "trackId": "32826327"
   },
-  "shreya-ghoshal-chikni-chameli-www-songs-pk": {
+  "shreya-ghoshal-chikni-chameli": {
     "title": "Chikni Chameli",
     "artist": "Shreya Ghoshal",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "180",
     "key_camelot": "11A",
     "duration_sec": "303",
@@ -1836,10 +1836,10 @@
     "energy": "3",
     "trackId": "36961282"
   },
-  "salim-merchant-sunidhi-chauhan-ainvayi-ainvayi-www-songs-pk": {
+  "salim-merchant-sunidhi-chauhan-ainvayi-ainvayi": {
     "title": "Ainvayi Ainvayi",
     "artist": "Salim Merchant & Sunidhi Chauhan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "156",
     "key_camelot": "2A",
     "duration_sec": "270",
@@ -2012,10 +2012,10 @@
     "energy": "5",
     "trackId": "40267316"
   },
-  "ayushmann-khurrana-pani-da-rang-www-songs-pk": {
+  "ayushmann-khurrana-pani-da-rang": {
     "title": "Pani Da Rang",
     "artist": "Ayushmann Khurrana",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "98",
     "key_camelot": "9A",
     "duration_sec": "240",
@@ -2144,10 +2144,10 @@
     "energy": "2",
     "trackId": "42568939"
   },
-  "benny-dayal-shefali-alvaris-badtameez-dil-www-songs-pk": {
+  "benny-dayal-shefali-alvaris-badtameez-dil": {
     "title": "Badtameez Dil",
     "artist": "Benny Dayal & Shefali Alvaris",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "106",
     "key_camelot": "7A",
     "duration_sec": "260",
@@ -2342,10 +2342,10 @@
     "energy": "3",
     "trackId": "46489566"
   },
-  "benny-dayal-sunidhi-chauhan-nazia-hassan-the-disco-song-www-songs-pk": {
+  "benny-dayal-sunidhi-chauhan-nazia-hassan-the-disco-song": {
     "title": "The Disco Song",
     "artist": "Benny Dayal, Sunidhi Chauhan, Nazia Hassan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "125",
     "key_camelot": "3A",
     "duration_sec": "342",
@@ -2397,10 +2397,10 @@
     "energy": "2",
     "trackId": "47296439"
   },
-  "anushka-mani-neuman-pinto-nikhil-d-souza-lehrein-www-songs-pk": {
+  "anushka-mani-neuman-pinto-nikhil-d-souza-lehrein": {
     "title": "Lehrein",
     "artist": "Anushka Mani, Neuman Pinto, Nikhil D'souza",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "78",
     "key_camelot": "10A",
     "duration_sec": "292",
@@ -2463,10 +2463,10 @@
     "energy": "4",
     "trackId": "48918194"
   },
-  "hrithik-roshan-farhan-akhtar-abhay-deol-maria-senorita-www-songs-pk": {
+  "hrithik-roshan-farhan-akhtar-abhay-deol-maria-senorita": {
     "title": "Senorita",
     "artist": "Hrithik Roshan, Farhan Akhtar, Abhay Deol, Maria",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "123",
     "key_camelot": "11B",
     "duration_sec": "231",
@@ -2727,9 +2727,9 @@
     "energy": "5",
     "trackId": "53236766"
   },
-  "www-songs-pk-kaise-mujhe": {
+  "unknown-artist-kaise-mujhe": {
     "title": "Kaise Mujhe",
-    "artist": "www.Songs.PK",
+    "artist": "Unknown Artist",
     "version": "",
     "bpm": "164",
     "key_camelot": "6B",
@@ -2738,10 +2738,10 @@
     "energy": "1",
     "trackId": "53263559"
   },
-  "ritu-pathak-jalebi-bai-www-songs-pk": {
+  "ritu-pathak-jalebi-bai": {
     "title": "Jalebi Bai",
     "artist": "Ritu Pathak",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "104",
     "key_camelot": "7A",
     "duration_sec": "236",
@@ -2881,9 +2881,9 @@
     "energy": "1",
     "trackId": "55319479"
   },
-  "www-songs-pk-desi-girl": {
+  "unknown-artist-desi-girl": {
     "title": "Desi Girl",
-    "artist": "www.Songs.PK",
+    "artist": "Unknown Artist",
     "version": "",
     "bpm": "136",
     "key_camelot": "5B",
@@ -2969,9 +2969,9 @@
     "energy": "3",
     "trackId": "56919639"
   },
-  "billu-barber-songs-pk-you-get-me-rockin-reeling": {
+  "billu-barber-you-get-me-rockin-reeling": {
     "title": "You Get Me Rockin & Reeling",
-    "artist": "Billu Barber [Songs.PK]",
+    "artist": "Billu Barber",
     "version": "",
     "bpm": "172",
     "key_camelot": "9A",
@@ -3178,10 +3178,10 @@
     "energy": "5",
     "trackId": "63334744"
   },
-  "shruti-pathak-vishal-dadlani-akon-criminal-www-songs-pk": {
+  "shruti-pathak-vishal-dadlani-akon-criminal": {
     "title": "Criminal",
     "artist": "Shruti Pathak, Vishal Dadlani & Akon",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "132",
     "key_camelot": "8B",
     "duration_sec": "306",
@@ -3354,10 +3354,10 @@
     "energy": "1",
     "trackId": "66322999"
   },
-  "benny-dayal-salim-merchant-tarkeebein-www-songs-pk": {
+  "benny-dayal-salim-merchant-tarkeebein": {
     "title": "Tarkeebein",
     "artist": "Benny Dayal & Salim Merchant",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "110",
     "key_camelot": "6A",
     "duration_sec": "291",
@@ -3398,10 +3398,10 @@
     "energy": "4",
     "trackId": "67493736"
   },
-  "atif-aslam-vishal-dadlani-anushka-manchanda-ritu-pathak-michie-one-allah-duhai-hai-www-songs-pk": {
+  "atif-aslam-vishal-dadlani-anushka-manchanda-ritu-pathak-michie-one-allah-duhai-hai": {
     "title": "Allah Duhai Hai",
     "artist": "Atif Aslam, Vishal Dadlani, Anushka Manchanda, Ritu Pathak, Michie One",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "114",
     "key_camelot": "12A",
     "duration_sec": "255",
@@ -3673,10 +3673,10 @@
     "energy": "5",
     "trackId": "73078945"
   },
-  "sukhwinder-singh-vishal-dadlani-dhan-te-nan-www-songs-pk": {
+  "sukhwinder-singh-vishal-dadlani-dhan-te-nan": {
     "title": "Dhan Te Nan",
     "artist": "Sukhwinder Singh, Vishal Dadlani",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "92",
     "key_camelot": "9A",
     "duration_sec": "281",
@@ -3882,10 +3882,10 @@
     "energy": "4",
     "trackId": "77623635"
   },
-  "ali-zafar-shweta-pandit-madhubala-www-songs-pk": {
+  "ali-zafar-shweta-pandit-madhubala": {
     "title": "Madhubala",
     "artist": "Ali Zafar, Shweta Pandit",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "129",
     "key_camelot": "4B",
     "duration_sec": "262",
@@ -4146,10 +4146,10 @@
     "energy": "1",
     "trackId": "83876053"
   },
-  "vishal-dadlani-i-hate-luv-storys-www-songs-pk": {
+  "vishal-dadlani-i-hate-luv-storys": {
     "title": "I Hate Luv Storys",
     "artist": "Vishal Dadlani",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "130",
     "key_camelot": "11A",
     "duration_sec": "285",
@@ -4498,10 +4498,10 @@
     "energy": "2",
     "trackId": "89553513"
   },
-  "shankar-mahadevan-alyssa-mendonsa-uff-teri-adaa-www-songs-pk": {
+  "shankar-mahadevan-alyssa-mendonsa-uff-teri-adaa": {
     "title": "Uff Teri Adaa",
     "artist": "Shankar Mahadevan & Alyssa Mendonsa",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "132",
     "key_camelot": "10B",
     "duration_sec": "306",
@@ -5004,10 +5004,10 @@
     "energy": "5",
     "trackId": "98579872"
   },
-  "mika-singh-shefali-alvaris-subha-hone-na-de-www-songs-pk": {
+  "mika-singh-shefali-alvaris-subha-hone-na-de": {
     "title": "Subha Hone Na De",
     "artist": "Mika Singh, Shefali Alvaris",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "132",
     "key_camelot": "5B",
     "duration_sec": "288",
@@ -5246,10 +5246,10 @@
     "energy": "5",
     "trackId": "104035803"
   },
-  "shreya-ghoshal-bahara-www-songs-pk": {
+  "shreya-ghoshal-bahara": {
     "title": "Bahara",
     "artist": "Shreya Ghoshal",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "176",
     "key_camelot": "7B",
     "duration_sec": "325",
@@ -5587,10 +5587,10 @@
     "energy": "5",
     "trackId": "111041132"
   },
-  "benny-dayal-ranveer-singh-aadat-se-majboor-www-songs-pk": {
+  "benny-dayal-ranveer-singh-aadat-se-majboor": {
     "title": "Aadat Se Majboor",
     "artist": "Benny Dayal, Ranveer Singh",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "115",
     "key_camelot": "8A",
     "duration_sec": "277",
@@ -5675,10 +5675,10 @@
     "energy": "3",
     "trackId": "112009230"
   },
-  "sonu-nigam-swanand-kirkire-shaan-aal-izz-well-www-songs-pk": {
+  "sonu-nigam-swanand-kirkire-shaan-aal-izz-well": {
     "title": "Aal Izz Well",
     "artist": "Sonu Nigam, Swanand Kirkire & Shaan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "120",
     "key_camelot": "4A",
     "duration_sec": "276",
@@ -6060,10 +6060,10 @@
     "energy": "2",
     "trackId": "118456507"
   },
-  "neeraj-shridhar-kavita-seth-tum-hi-ho-bandhu-www-songs-pk": {
+  "neeraj-shridhar-kavita-seth-tum-hi-ho-bandhu": {
     "title": "Tum Hi Ho Bandhu",
     "artist": "Neeraj Shridhar & Kavita Seth",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "135",
     "key_camelot": "10B",
     "duration_sec": "282",
@@ -6258,10 +6258,10 @@
     "energy": "2",
     "trackId": "120531339"
   },
-  "akshay-verma-rum-whisky-www-songs-pk": {
+  "akshay-verma-rum-whisky": {
     "title": "Rum & Whisky",
     "artist": "Akshay Verma",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "140",
     "key_camelot": "2A",
     "duration_sec": "245",
@@ -6456,10 +6456,10 @@
     "energy": "2",
     "trackId": "123206061"
   },
-  "benny-dayal-shalmali-kholgade-lat-lag-gayee-www-songs-pk": {
+  "benny-dayal-shalmali-kholgade-lat-lag-gayee": {
     "title": "Lat Lag Gayee",
     "artist": "Benny Dayal, Shalmali Kholgade",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "132",
     "key_camelot": "3A",
     "duration_sec": "280",
@@ -6467,10 +6467,10 @@
     "energy": "4",
     "trackId": "123700924"
   },
-  "sonu-nigam-shilpa-rao-allah-maaf-kare-www-songs-pk": {
+  "sonu-nigam-shilpa-rao-allah-maaf-kare": {
     "title": "Allah Maaf Kare",
     "artist": "Sonu Nigam, Shilpa Rao",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "140",
     "key_camelot": "2A",
     "duration_sec": "229",
@@ -6731,10 +6731,10 @@
     "energy": "5",
     "trackId": "128114488"
   },
-  "benny-dayal-himani-kapoor-dum-dum-www-songs-pk": {
+  "benny-dayal-himani-kapoor-dum-dum": {
     "title": "Dum Dum",
     "artist": "Benny Dayal & Himani Kapoor",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "100",
     "key_camelot": "6A",
     "duration_sec": "313",
@@ -6742,10 +6742,10 @@
     "energy": "4",
     "trackId": "128337537"
   },
-  "benny-dayal-shalmali-kholgade-daaru-desi-www-songs-pk": {
+  "benny-dayal-shalmali-kholgade-daaru-desi": {
     "title": "Daaru Desi",
     "artist": "Benny Dayal & Shalmali Kholgade",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "94",
     "key_camelot": "1A",
     "duration_sec": "269",
@@ -6819,10 +6819,10 @@
     "energy": "5",
     "trackId": "130117570"
   },
-  "shafqat-amanat-ali-shekhar-ravjiani-vishal-dadlani-clinton-cerejo-dildaara-stand-by-me-www-songs-pk": {
+  "shafqat-amanat-ali-shekhar-ravjiani-vishal-dadlani-clinton-cerejo-dildaara-stand-by-me": {
     "title": "Dildaara (Stand By Me)",
     "artist": "Shafqat Amanat Ali, Shekhar Ravjiani,  Vishal Dadlani, Clinton Cerejo",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "100",
     "key_camelot": "11B",
     "duration_sec": "249",
@@ -7083,10 +7083,10 @@
     "energy": "4",
     "trackId": "132844863"
   },
-  "daler-mehndi-richa-sharma-zor-ka-jhatka-www-songs-pk": {
+  "daler-mehndi-richa-sharma-zor-ka-jhatka": {
     "title": "Zor Ka Jhatka",
     "artist": "Daler Mehndi, Richa Sharma",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "176",
     "key_camelot": "3B",
     "duration_sec": "250",
@@ -7105,10 +7105,10 @@
     "energy": "3",
     "trackId": "133147643"
   },
-  "a-r-rahman-dilli-6-www-songs-pk": {
+  "a-r-rahman-dilli-6": {
     "title": "Dilli-6",
     "artist": "A.R Rahman",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "88",
     "key_camelot": "9A",
     "duration_sec": "216",
@@ -7116,10 +7116,10 @@
     "energy": "3",
     "trackId": "133212070"
   },
-  "kk-shefali-alvares-yo-yo-honey-singh-party-on-my-mind-www-songs-pk": {
+  "kk-shefali-alvares-yo-yo-honey-singh-party-on-my-mind": {
     "title": "Party On My Mind",
     "artist": "KK, Shefali Alvares & Yo Yo Honey Singh",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "122",
     "key_camelot": "10A",
     "duration_sec": "222",
@@ -7754,10 +7754,10 @@
     "energy": "5",
     "trackId": "143535438"
   },
-  "shekhar-ravjiani-salim-merchant-neeti-mohan-ishq-wala-love-www-songs-pk": {
+  "shekhar-ravjiani-salim-merchant-neeti-mohan-ishq-wala-love": {
     "title": "Ishq Wala Love",
     "artist": "Shekhar Ravjiani, Salim Merchant, Neeti Mohan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "109",
     "key_camelot": "5A",
     "duration_sec": "258",
@@ -8348,9 +8348,9 @@
     "energy": "3",
     "trackId": "151986493"
   },
-  "www-songs-pk-move-your-body-now": {
+  "unknown-artist-move-your-body-now": {
     "title": "Move Your Body Now",
-    "artist": "www.Songs.PK",
+    "artist": "Unknown Artist",
     "version": "",
     "bpm": "115",
     "key_camelot": "10A",
@@ -8381,10 +8381,10 @@
     "energy": "5",
     "trackId": "152389172"
   },
-  "vishal-dadlani-shalmali-kholgade-balam-pichkari-www-songs-pk": {
+  "vishal-dadlani-shalmali-kholgade-balam-pichkari": {
     "title": "Balam Pichkari",
     "artist": "Vishal Dadlani & Shalmali Kholgade",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "120",
     "key_camelot": "7A",
     "duration_sec": "296",
@@ -8513,10 +8513,10 @@
     "energy": "1",
     "trackId": "154763326"
   },
-  "javed-bashir-nikhil-d-souza-shefali-alvaris-tera-naam-japdi-phiran-www-songs-pk": {
+  "javed-bashir-nikhil-d-souza-shefali-alvaris-tera-naam-japdi-phiran": {
     "title": "Tera Naam Japdi Phiran",
     "artist": "Javed Bashir, Nikhil D'Souza, Shefali Alvaris",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "128",
     "key_camelot": "12A",
     "duration_sec": "219",
@@ -8557,10 +8557,10 @@
     "energy": "1",
     "trackId": "155833725"
   },
-  "vishal-dadlani-rekha-bhardwaj-ghagra-www-songs-pk": {
+  "vishal-dadlani-rekha-bhardwaj-ghagra": {
     "title": "Ghagra",
     "artist": "Vishal Dadlani & Rekha Bhardwaj",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "102",
     "key_camelot": "6A",
     "duration_sec": "304",
@@ -8766,10 +8766,10 @@
     "energy": "2",
     "trackId": "159685659"
   },
-  "www-songs-pk-welcome-to-hollywood-www-songs-pk": {
+  "unknown-artist-welcome-to-hollywood": {
     "title": "Welcome To Hollywood",
-    "artist": "www.Songs.PK",
-    "version": "www.Songs.PK",
+    "artist": "Unknown Artist",
+    "version": "",
     "bpm": "170",
     "key_camelot": "3A",
     "duration_sec": "132",
@@ -9470,10 +9470,10 @@
     "energy": "4",
     "trackId": "170082204"
   },
-  "salim-merchant-shraddha-pandit-band-baaja-baaraat-theme-www-songs-pk": {
+  "salim-merchant-shraddha-pandit-band-baaja-baaraat-theme": {
     "title": "Band Baaja Baaraat (Theme)",
     "artist": "Salim Merchant & Shraddha Pandit",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "156",
     "key_camelot": "2A",
     "duration_sec": "114",
@@ -9932,10 +9932,10 @@
     "energy": "5",
     "trackId": "177811310"
   },
-  "vishal-dadlani-shankar-mahadevan-gulraj-alyssa-mendonsa-ik-junoon-paint-it-red-www-songs-pk": {
+  "vishal-dadlani-shankar-mahadevan-gulraj-alyssa-mendonsa-ik-junoon-paint-it-red": {
     "title": "Ik Junoon (Paint It Red)",
     "artist": "Vishal Dadlani, Shankar Mahadevan, Gulraj & Alyssa Mendonsa",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "127",
     "key_camelot": "11A",
     "duration_sec": "300",
@@ -10163,10 +10163,10 @@
     "energy": "2",
     "trackId": "181255818"
   },
-  "tochi-raina-rekha-bhardwaj-kabira-www-songs-pk": {
+  "tochi-raina-rekha-bhardwaj-kabira": {
     "title": "Kabira",
     "artist": "Tochi Raina & Rekha Bhardwaj",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "84",
     "key_camelot": "10B",
     "duration_sec": "223",
@@ -10361,10 +10361,10 @@
     "energy": "3",
     "trackId": "183660757"
   },
-  "a-r-rahman-rehna-tu-www-songs-pk": {
+  "a-r-rahman-rehna-tu": {
     "title": "Rehna Tu",
     "artist": "A.R Rahman",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "164",
     "key_camelot": "8A",
     "duration_sec": "411",
@@ -10416,10 +10416,10 @@
     "energy": "1",
     "trackId": "184136683"
   },
-  "anushka-manchanda-neuman-pinto-by-the-way-www-songs-pk": {
+  "anushka-manchanda-neuman-pinto-by-the-way": {
     "title": "By The Way",
     "artist": "Anushka Manchanda, Neuman Pinto",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "170",
     "key_camelot": "12B",
     "duration_sec": "213",
@@ -10471,10 +10471,10 @@
     "energy": "3",
     "trackId": "184922631"
   },
-  "vishal-dadlani-sunidhi-chauhan-sheila-ki-jawani-www-songs-pk": {
+  "vishal-dadlani-sunidhi-chauhan-sheila-ki-jawani": {
     "title": "Sheila Ki Jawani",
     "artist": "Vishal Dadlani & Sunidhi Chauhan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "101",
     "key_camelot": "10A",
     "duration_sec": "283",
@@ -10713,10 +10713,10 @@
     "energy": "1",
     "trackId": "191245352"
   },
-  "lehmber-husainpuri-sadi-gali-www-songs-pk": {
+  "lehmber-husainpuri-sadi-gali": {
     "title": "Sadi Gali",
     "artist": "Lehmber Husainpuri",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "130",
     "key_camelot": "5B",
     "duration_sec": "266",
@@ -11175,10 +11175,10 @@
     "energy": "5",
     "trackId": "199998911"
   },
-  "mohit-chauhan-alyssa-mendonsa-khaabon-ke-parinday-www-songs-pk-www-songs-pk": {
-    "title": "Khaabon Ke Parinday - www.Songs.PK",
+  "mohit-chauhan-alyssa-mendonsa-khaabon-ke-parinday": {
+    "title": "Khaabon Ke Parinday",
     "artist": "Mohit Chauhan, Alyssa Mendonsa",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "170",
     "key_camelot": "11B",
     "duration_sec": "253",
@@ -11560,10 +11560,10 @@
     "energy": "3",
     "trackId": "206532381"
   },
-  "arijit-singh-harshjeep-kabira-v2-www-songs-pk": {
+  "arijit-singh-harshjeep-kabira-v2": {
     "title": "Kabira V2",
     "artist": "Arijit Singh & Harshjeep",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "86",
     "key_camelot": "10B",
     "duration_sec": "269",
@@ -11582,10 +11582,10 @@
     "energy": "3",
     "trackId": "207266814"
   },
-  "tochi-raina-gal-mitthi-mitthi-www-songs-pk": {
+  "tochi-raina-gal-mitthi-mitthi": {
     "title": "Gal Mitthi Mitthi",
     "artist": "Tochi Raina",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "130",
     "key_camelot": "7A",
     "duration_sec": "257",
@@ -12055,10 +12055,10 @@
     "energy": "4",
     "trackId": "214283499"
   },
-  "shekhar-ravjiani-vishal-dadlani-vele-www-songs-pk": {
+  "shekhar-ravjiani-vishal-dadlani-vele": {
     "title": "Vele",
     "artist": "Shekhar Ravjiani, Vishal Dadlani",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "108",
     "key_camelot": "7A",
     "duration_sec": "230",
@@ -12627,10 +12627,10 @@
     "energy": "2",
     "trackId": "222762224"
   },
-  "akon-hamsika-iyer-chammak-challo-www-songs-pk": {
+  "akon-hamsika-iyer-chammak-challo": {
     "title": "Chammak Challo",
     "artist": "Akon & Hamsika Iyer",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "134",
     "key_camelot": "5A",
     "duration_sec": "226",
@@ -12968,9 +12968,9 @@
     "energy": "1",
     "trackId": "227815928"
   },
-  "billu-barber-songs-pk-khudaya-khair": {
+  "billu-barber-khudaya-khair": {
     "title": "Khudaya Khair",
-    "artist": "Billu Barber [Songs.PK]",
+    "artist": "Billu Barber",
     "version": "",
     "bpm": "86",
     "key_camelot": "9B",
@@ -13606,9 +13606,9 @@
     "energy": "1",
     "trackId": "238044707"
   },
-  "www-songs-pk-aai-paapi-tu-hai-meri-soniye": {
+  "unknown-artist-aai-paapi-tu-hai-meri-soniye": {
     "title": "Aai Paapi (Tu Hai Meri Soniye)",
-    "artist": "www.Songs.PK",
+    "artist": "Unknown Artist",
     "version": "",
     "bpm": "110",
     "key_camelot": "12A",
@@ -14189,10 +14189,10 @@
     "energy": "5",
     "trackId": "248717017"
   },
-  "sreeram-subhan-allah-www-songs-pk": {
+  "sreeram-subhan-allah": {
     "title": "Subhan Allah",
     "artist": "Sreeram",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "180",
     "key_camelot": "11B",
     "duration_sec": "249",
@@ -14398,10 +14398,10 @@
     "energy": "1",
     "trackId": "251019934"
   },
-  "anusha-mani-vishal-dadlani-zaraa-dil-ko-thaam-lo-www-songs-pk": {
+  "anusha-mani-vishal-dadlani-zaraa-dil-ko-thaam-lo": {
     "title": "Zaraa Dil Ko Thaam Lo",
     "artist": "Anusha Mani, Vishal Dadlani",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "130",
     "key_camelot": "8A",
     "duration_sec": "308",
@@ -14849,10 +14849,10 @@
     "energy": "3",
     "trackId": "259068338"
   },
-  "vishal-dadlani-shweta-pandit-thug-le-www-songs-pk": {
+  "vishal-dadlani-shweta-pandit-thug-le": {
     "title": "Thug Le",
     "artist": "Vishal Dadlani, Shweta Pandit",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "113",
     "key_camelot": "3A",
     "duration_sec": "218",
@@ -14882,10 +14882,10 @@
     "energy": "4",
     "trackId": "259234412"
   },
-  "miss-pooja-neha-kakkar-nakkash-aziz-second-hand-jawaani-www-songs-pk": {
+  "miss-pooja-neha-kakkar-nakkash-aziz-second-hand-jawaani": {
     "title": "Second Hand Jawaani",
     "artist": "Miss Pooja, Neha Kakkar & Nakkash Aziz",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "112",
     "key_camelot": "4A",
     "duration_sec": "242",
@@ -15212,10 +15212,10 @@
     "energy": "5",
     "trackId": "264661162"
   },
-  "amit-trivedi-suno-aisha-www-songs-pk": {
+  "amit-trivedi-suno-aisha": {
     "title": "Suno Aisha",
     "artist": "Amit Trivedi",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "105",
     "key_camelot": "9A",
     "duration_sec": "264",
@@ -15245,10 +15245,10 @@
     "energy": "5",
     "trackId": "266370530"
   },
-  "arijit-singh-sunidhi-chauhan-dilliwaali-girlfriend-www-songs-pk": {
+  "arijit-singh-sunidhi-chauhan-dilliwaali-girlfriend": {
     "title": "Dilliwaali Girlfriend",
     "artist": "Arijit Singh & Sunidhi Chauhan",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "138",
     "key_camelot": "9A",
     "duration_sec": "260",
@@ -15311,10 +15311,10 @@
     "energy": "5",
     "trackId": "267614134"
   },
-  "a-r-rahman-masakali-www-songs-pk": {
+  "a-r-rahman-masakali": {
     "title": "Masakali",
     "artist": "A.R Rahman",
-    "version": "www.Songs.PK",
+    "version": "",
     "bpm": "100",
     "key_camelot": "5A",
     "duration_sec": "290",
