@@ -1,7 +1,7 @@
 {
   ".github/workflows/deploy.yml": {
-    "mtime": 1798045255.6839776,
-    "seen": 1798045334.311638,
+    "mtime": 1798045387.907248,
+    "seen": 1798045555.7442584,
     "ast_hash": "b8d9170da569986b45fc8a03567d9dc1",
     "semantic_hash": ""
   },
@@ -30,9 +30,9 @@
     "semantic_hash": "1bc92052f160047278838d4044d222a9"
   },
   "data/rekordbox-import-state.json": {
-    "mtime": 1797884843.3057659,
-    "seen": 1797885505.5939188,
-    "ast_hash": "03b7ca001278e0b9d17939d1c5a21c1e",
+    "mtime": 1798045502.0006828,
+    "seen": 1798045555.744327,
+    "ast_hash": "5b3ee21cff9a3d11e335274f3cb550f1",
     "semantic_hash": ""
   },
   "package.json": {
@@ -90,10 +90,10 @@
     "semantic_hash": "9a0cd4fcadbac69b3612f43a36bd146f"
   },
   "src/catalog/index.ts": {
-    "mtime": 1797806662.4720929,
-    "seen": 1797873162.2758243,
-    "ast_hash": "54329b9b2150b4a46cf4c685f7b4a254",
-    "semantic_hash": "54329b9b2150b4a46cf4c685f7b4a254"
+    "mtime": 1798045516.596356,
+    "seen": 1798045555.7443917,
+    "ast_hash": "72232a5594f7a6c1a0f9a8fd50d0402f",
+    "semantic_hash": ""
   },
   "src/catalog/merge.ts": {
     "mtime": 1797806662.4720929,
@@ -102,9 +102,9 @@
     "semantic_hash": "6db3d9ce62f6db1638b5d6173b2f6511"
   },
   "src/catalog/rekordbox.ts": {
-    "mtime": 1797884843.33209,
-    "seen": 1797885505.59407,
-    "ast_hash": "587e32f3db384bc871843e7ff3d0544e",
+    "mtime": 1798045501.4564152,
+    "seen": 1798045555.744402,
+    "ast_hash": "2f0a09ced5de6a3e047513562eb67553",
     "semantic_hash": ""
   },
   "src/catalog/validate.ts": {
@@ -234,9 +234,9 @@
     "semantic_hash": "38873721485bc84f49bc3288947b7e6d"
   },
   "tests/rekordbox.test.ts": {
-    "mtime": 1797884843.3479016,
-    "seen": 1797885505.5942457,
-    "ast_hash": "1aa9278aa19619ffba19ba23d2f509b2",
+    "mtime": 1798045516.5993068,
+    "seen": 1798045555.744529,
+    "ast_hash": "26ed3f8b370e455fa6068cf18469ef87",
     "semantic_hash": ""
   },
   "tests/ui.test.ts": {
@@ -252,15 +252,15 @@
     "semantic_hash": "1dc0419572a626eea4b69264d7c8d280"
   },
   "vite.config.ts": {
-    "mtime": 1798045255.6822433,
-    "seen": 1798045334.3118374,
+    "mtime": 1798045387.9490044,
+    "seen": 1798045555.7445447,
     "ast_hash": "24592ca3255c4b6db552a90ce45db4a1",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798045255.6886091,
-    "seen": 1798045334.311841,
-    "ast_hash": "130f279ca906e47d9f5393d438253796",
+    "mtime": 1798045516.6021564,
+    "seen": 1798045555.7445505,
+    "ast_hash": "90d5156e5668883c38fafd737bf3008e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "HANDOFF.md": {
-    "mtime": 1797878512.0044317,
-    "seen": 1797884463.116372,
-    "ast_hash": "6efecc25f55b94dfde2052b5a52d1b2e",
+    "mtime": 1798045516.6063056,
+    "seen": 1798045555.7445605,
+    "ast_hash": "472f71872411923cb8b70829e3ab5823",
     "semantic_hash": ""
   },
   "README.md": {
@@ -288,8 +288,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798045255.6839776,
-    "seen": 1798045334.3118582,
+    "mtime": 1798045387.9450867,
+    "seen": 1798045555.744576,
     "ast_hash": "ec265d9fa235a2375bcbe2ceed954398",
     "semantic_hash": ""
   },
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "tests/privacy.test.ts": {
-    "mtime": 1798045255.6877272,
-    "seen": 1798045334.3118186,
-    "ast_hash": "871edc1a2e41257d369e68d1d018b80d",
+    "mtime": 1798045516.5993068,
+    "seen": 1798045555.744519,
+    "ast_hash": "2224e594a6deeb95a5da77aec2b96224",
     "semantic_hash": ""
   },
   "package-lock.json": {

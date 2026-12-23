@@ -134,6 +134,22 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/**
+ * Removes website names that some files carry in their tags, such as
+ * "www.example.com", "Title - www.example.com" or "Artist [Example.com]".
+ * Only addresses starting with www. or a site name in brackets are removed,
+ * so artist names with a dot in them are left alone.
+ */
+export function stripSiteLabels(text: string): string {
+  const cleaned = text
+    .replace(/\s*[[(]\s*(?:www\.)?[\w-]+\.(?:com|net|org|info|mobi|pk|in)\s*[\])]/gi, '')
+    .replace(/(?:\s+[-|:]\s*)?\bwww\.[\w-]+(?:\.[\w-]+)+/gi, '');
+  return cleaned === text ? text : cleaned.trim();
+}
+
+/** Shown when a track's only "artist" was a website name. We do not guess the real one. */
+export const UNKNOWN_ARTIST = 'Unknown Artist';
+
 // BPM is stored as a whole number, rounded to the nearest (see roundBpm).
 function formatBpm(n: number): string {
   return String(roundBpm(n));
@@ -165,8 +181,12 @@ export function convertTracks(
     const label = `${t.artist || '(no artist)'} - ${t.title || '(no title)'}${t.mix ? ` (${t.mix})` : ''}`;
     const skip = (reason: string) => skipped.push({ trackId: t.trackId, label, reason });
 
-    if (!t.title) { skip('no title'); continue; }
-    if (!t.artist) { skip('no artist'); continue; }
+    const title = stripSiteLabels(t.title);
+    const artist = t.artist && (stripSiteLabels(t.artist) || UNKNOWN_ARTIST);
+    const mix = stripSiteLabels(t.mix);
+
+    if (!title) { skip('no title'); continue; }
+    if (!artist) { skip('no artist'); continue; }
     const bpm = Number(t.averageBpm);
     if (!Number.isFinite(bpm) || bpm <= 0) { skip('not analysed: no BPM'); continue; }
     const key = toCamelot(t.tonality);
@@ -179,7 +199,7 @@ export function convertTracks(
     // A track imported before keeps the id it was given then.
     let id = knownIds.get(t.trackId);
     if (id === undefined) {
-      id = slugify(`${t.artist} ${t.title} ${t.mix}`) || `rekordbox-${t.trackId}`;
+      id = slugify(`${artist} ${title} ${mix}`) || `rekordbox-${t.trackId}`;
       if (usedIds.has(id)) id = `${id}-rb${t.trackId}`; // the same track twice in the library
       usedIds.add(id);
     }
@@ -188,9 +208,9 @@ export function convertTracks(
       id,
       trackId: t.trackId,
       fields: {
-        title: t.title,
-        artist: t.artist,
-        version: t.mix,
+        title,
+        artist,
+        version: mix,
         bpm: formatBpm(bpm),
         key_camelot: key,
         duration_sec: Number.isInteger(duration) && duration > 0 ? String(duration) : '',

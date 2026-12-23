@@ -10,6 +10,7 @@ const PRIVATE: [string, RegExp][] = [
   ['Windows file path', /\b[a-z]:[\\/]/i],
   ['home folder path', /[\\/](users|home)[\\/]/i],
   ['file link', /file:\/\//i],
+  ['website address', /\bwww\.[\w-]+\./i],
 ];
 
 describe('Public data files', () => {
@@ -22,7 +23,7 @@ describe('Public data files', () => {
   }
 
   it('the patterns catch what they are meant to', () => {
-    const samples = ['test@example.com', 'C:\\Music\\a.mp3', '/Users/test/Music', 'file://localhost/a.mp3'];
+    const samples = ['test@example.com', 'C:\\Music\\a.mp3', '/Users/test/Music', 'file://localhost/a.mp3', 'www.example.com'];
     samples.forEach((s, i) => expect(PRIVATE[i][1].test(s)).toBe(true));
   });
 });

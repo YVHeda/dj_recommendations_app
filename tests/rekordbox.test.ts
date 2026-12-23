@@ -6,6 +6,7 @@ import {
   ratingToStars,
   readCatalogRows,
   slugify,
+  stripSiteLabels,
   toCamelot,
   validateCatalog,
   genreFamilyLookup,
@@ -17,6 +18,22 @@ import {
 import { displayGenres, recommend, separateUmbrellas } from '../src/engine';
 import shippedConfig from '../config/genre-families.json';
 import xml from './fixtures/rekordbox-synthetic.xml?raw';
+
+describe('Website labels in tags', () => {
+  it('removes website names and leaves everything else alone', () => {
+    expect(stripSiteLabels('www.example.com')).toBe('');
+    expect(stripSiteLabels('Test Track - www.Example.com')).toBe('Test Track');
+    expect(stripSiteLabels('Test Artist [Example.com]')).toBe('Test Artist');
+    for (const keep of ['test.i.am', 'Test Track (Vol. 2)', 'Test Mix [Extended]', 'Test - Artist']) expect(stripSiteLabels(keep)).toBe(keep);
+  });
+
+  it('imports a labelled track without the label, and never guesses an artist', () => {
+    const track = { ...parseRekordboxXml(xml)[0], title: 'Test Track Z', artist: 'www.example.com', mix: 'www.example.com' };
+    const [t] = convertTracks([track]).imported;
+    expect(t.id).toBe('unknown-artist-test-track-z');
+    expect(t.fields).toMatchObject({ title: 'Test Track Z', artist: 'Unknown Artist', version: '' });
+  });
+});
 
 describe('rekordbox XML', () => {
   const parsed = parseRekordboxXml(xml);
