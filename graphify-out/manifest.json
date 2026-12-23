@@ -1,9 +1,9 @@
 {
   ".github/workflows/deploy.yml": {
-    "mtime": 1797806662.4407015,
-    "seen": 1797873162.2757947,
-    "ast_hash": "cdca03bce2f97b1188984df9ec64b38c",
-    "semantic_hash": "cdca03bce2f97b1188984df9ec64b38c"
+    "mtime": 1798045255.6839776,
+    "seen": 1798045334.311638,
+    "ast_hash": "b8d9170da569986b45fc8a03567d9dc1",
+    "semantic_hash": ""
   },
   "config/familiarity.json": {
     "mtime": 1797806662.4407015,
@@ -252,15 +252,15 @@
     "semantic_hash": "1dc0419572a626eea4b69264d7c8d280"
   },
   "vite.config.ts": {
-    "mtime": 1797806662.5027761,
-    "seen": 1797873162.2758582,
-    "ast_hash": "41af51193ff314849439b9c81c18c920",
-    "semantic_hash": "41af51193ff314849439b9c81c18c920"
+    "mtime": 1798045255.6822433,
+    "seen": 1798045334.3118374,
+    "ast_hash": "24592ca3255c4b6db552a90ce45db4a1",
+    "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797885491.5400856,
-    "seen": 1797885505.5942655,
-    "ast_hash": "daf632c6d52575e4a9031b38d1f72398",
+    "mtime": 1798045255.6886091,
+    "seen": 1798045334.311841,
+    "ast_hash": "130f279ca906e47d9f5393d438253796",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -276,8 +276,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797885491.538062,
-    "seen": 1797885505.5942798,
+    "mtime": 1797885560.8950546,
+    "seen": 1798045334.3118513,
     "ast_hash": "bcd5112d3015fa62fcc9700856577118",
     "semantic_hash": ""
   },
@@ -288,10 +288,10 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797806662.456265,
-    "seen": 1797873162.275866,
-    "ast_hash": "dc1778f2a240e63302cd616ad5a7e692",
-    "semantic_hash": "dc1778f2a240e63302cd616ad5a7e692"
+    "mtime": 1798045255.6839776,
+    "seen": 1798045334.3118582,
+    "ast_hash": "ec265d9fa235a2375bcbe2ceed954398",
+    "semantic_hash": ""
   },
   "public/fonts/OFL.txt": {
     "mtime": 1797806662.456265,
@@ -339,6 +339,12 @@
     "mtime": 1797884528.9624102,
     "seen": 1797884775.9621153,
     "ast_hash": "e9f48380d24d47e2f4fca86892aff28e",
+    "semantic_hash": ""
+  },
+  "tests/privacy.test.ts": {
+    "mtime": 1798045255.6877272,
+    "seen": 1798045334.3118186,
+    "ast_hash": "871edc1a2e41257d369e68d1d018b80d",
     "semantic_hash": ""
   },
   "package-lock.json": {

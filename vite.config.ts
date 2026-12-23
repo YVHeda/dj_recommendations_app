@@ -41,8 +41,42 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * Browser rules for the published page (Content Security Policy): only run
+ * code, load files and send requests from this site. If a bad script ever got
+ * into the page, the browser would refuse to run it or let it send data out.
+ * Inline styles are allowed because key colours are set on each element.
+ * Added at build time only, so the dev server's live reload keeps working.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function securityPolicy(): Plugin {
+  return {
+    name: 'next-track-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 // GitHub Pages serves the app from /<repo-name>/, so assets need that base path.
 export default defineConfig({
   base: '/dj_recommendations_app/',
-  plugins: [serviceWorker()],
+  plugins: [securityPolicy(), serviceWorker()],
 });
