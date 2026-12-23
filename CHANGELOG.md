@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Versions follow semanti
 
 ## [Unreleased]
 
+### Security
+- The published page has a Content Security Policy: it only runs code, loads files and sends requests from its own site. Links out no longer pass on the page address.
+- The deploy workflow is read-only except for the publish step, and its actions are pinned to exact commits.
+- A test fails the build if an email address or a computer file path gets into the public catalog files.
+
 ### Changed
 - The live app link (https://yvheda.github.io/dj_recommendations_app/) is now in the README and in the repository's About section, so visitors can find it.
 - BPM is now a whole number, rounded to the nearest (127.5 and up becomes 128), by the owner's decision. The 156 decimal BPMs in `data/catalog.csv` were rounded (75 up, 81 down), along with the import state, so a re-import does not mistake them for owner edits. The rekordbox importer, the GetSongBPM apply step, CSV loading and manual entry all round the same way (`roundBpm` in `src/catalog/validate.ts`).
