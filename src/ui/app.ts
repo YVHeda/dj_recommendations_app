@@ -25,7 +25,7 @@ import {
   type AppState,
   type UiSettings,
 } from './session';
-import { keyColor, keyName, wheelSvg } from './wheel';
+import { keyColor, keyName, wheelReferenceSvg, wheelSvg } from './wheel';
 
 // The direction buttons. Best next is not one: it shows until a direction is picked.
 type ButtonPathway = Exclude<PathwayId, 'best_next'>;
@@ -37,13 +37,19 @@ const PATHWAY_SHORT: Record<ButtonPathway, string> = {
   singalong: 'Singalong',
   genre_switch: 'Genre switch',
 };
+// Line icons for the direction buttons: SVG paths on a 20 by 20 grid.
 const PATHWAY_GLYPH: Record<ButtonPathway, string> = {
-  energy_up: '↑',
-  maintain_pace: '=',
-  pull_back: '↓',
-  singalong: '♪',
-  genre_switch: '⇄',
+  energy_up: 'M10 16V4M5 9l5-5 5 5',
+  maintain_pace: 'M4 7.5h12M4 12.5h12',
+  pull_back: 'M10 4v12M5 11l5 5 5-5',
+  singalong: 'M7.5 4.5a2.5 2.5 0 0 1 5 0v4a2.5 2.5 0 0 1-5 0zM4.5 8.5a5.5 5.5 0 0 0 11 0M10 14v3',
+  genre_switch: 'M4 7h12M13 4l3 3-3 3M16 13H4M7 10l-3 3 3 3',
 };
+
+/** Short names for key moves, to fit a pad. Screen readers get the full label. */
+function shortMove(move: string): string {
+  return move === 'relative' ? 'rel' : move.replace(' diag', '');
+}
 
 const KEY_SUMMARY: Record<KeyRelationship, string> = {
   same: 'Same key',
@@ -139,9 +145,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
     if (!t) {
       $('#now').innerHTML = `
       <div class="empty">
-        <p class="empty-lead">Search for the track that's playing.</p>
-        <p>You'll see the best next tracks and the keys that mix with it. Tap a key to browse it, or pick a direction to narrow the list.</p>
+        <h2 class="empty-lead">Search for the track that's playing</h2>
+        <p>You get your best next tracks, and every key that mixes with it.</p>
         <button type="button" class="ghost" data-action="open-manual">Not in your catalog? Add it by hand</button>
+        ${wheelReferenceSvg()}
       </div>`;
       return;
     }
@@ -156,10 +163,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
           <div class="bpm"><dt class="sr-only">BPM</dt><dd><span class="bpm-num">${fmtBpm(t.bpm)}</span><span class="unit">BPM</span></dd></div>
           <div><dt class="sr-only">Key</dt><dd class="keyname">${esc(keyName(t.key_camelot))}</dd></div>
           <div><dt class="sr-only">Energy</dt><dd>${energyPips(t.energy)}</dd></div>
+          <div><dt class="sr-only">Genre</dt><dd>${esc(displayGenres(t))}</dd></div>
+          <div><dt class="sr-only">Checked</dt><dd class="verify">${t.verified ? 'BPM and key verified' : 'BPM and key not verified'}</dd></div>
         </dl>
       </div>
-      <p class="genres">${esc(displayGenres(t))}</p>
-      <p class="verify ${t.verified ? 'is-verified' : ''}">${t.verified ? 'BPM and key verified' : 'BPM and key not verified yet'}</p>
       ${keyOptions(t)}
     </article>`;
   }
@@ -175,14 +182,17 @@ export async function startApp(root: HTMLElement): Promise<void> {
       const on = state.keyFilter === m.code;
       const name = keyName(m.code);
       return `<button type="button" class="key-opt${on ? ' on' : ''}" style="--k:${keyColor(m.code)}" data-action="key" data-key="${esc(m.code)}" aria-pressed="${on}" title="${esc(`${m.code} ${name}: ${m.label}`)}" aria-label="${esc(`${m.code}, ${name}, ${m.label}, ${count} track${count === 1 ? '' : 's'}`)}">
-        <span class="key-code">${esc(m.code)}</span><span class="key-move">${esc(m.move)}</span><span class="key-count">${count}</span>
+        <span class="key-code">${esc(m.code)}</span><span class="key-count">${count}</span><span class="key-move">${esc(shortMove(m.move))}</span>
       </button>`;
     };
-    const group = (label: string, list: KeyMove[]) =>
-      list.length ? `<p class="keys-label">${label}</p><div class="key-row">${list.map(button).join('')}</div>` : '';
+    // Five pads to a row: the main mixes, then the two diagonals beside the owner's three moves.
+    const isDiagonal = (m: KeyMove) => m.move.endsWith('diag');
+    const pads = (list: KeyMove[]) => list.map(button).join('');
     return `<div class="keys" role="group" aria-label="Compatible keys">
-      ${group('Mixes', moves.filter((m) => m.group === 'classic'))}
-      ${group('Your moves', moves.filter((m) => m.group === 'owner'))}
+      <p class="keys-label keys-label-all">Mixes</p>
+      ${pads(moves.filter((m) => m.group === 'classic' && !isDiagonal(m)))}
+      <p class="keys-label keys-label-2">Diagonals</p><p class="keys-label keys-label-3">Your moves</p>
+      ${pads(moves.filter(isDiagonal))}${pads(moves.filter((m) => m.group === 'owner'))}
     </div>`;
   }
 
@@ -192,7 +202,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     $('#pathways').innerHTML = PATHWAY_ORDER.map((p) => {
       const on = state.pathway === p;
       return `<button type="button" class="path${on ? ' on' : ''}" data-action="pathway" data-pathway="${p}" aria-pressed="${on}" ${disabled}>
-        <span class="glyph" aria-hidden="true">${PATHWAY_GLYPH[p]}</span><span class="path-label">${PATHWAY_SHORT[p]}</span>
+        <svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="${PATHWAY_GLYPH[p]}"/></svg><span class="path-label">${PATHWAY_SHORT[p]}</span>
       </button>`;
     }).join('');
   }
@@ -230,7 +240,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     const items = shown
       .map(
         (r) => `
-      <li class="rec" style="--k:${keyColor(r.track.key_camelot)}">
+      <li class="rec">
         ${recHead(r.track)}
         <p class="rec-why">${esc(summary(r))}</p>
         <div class="rec-foot">
@@ -250,7 +260,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     const hint = result.hint && shown.length === all.length ? `<p class="hint">${esc(result.hint)}</p>` : '';
     const note =
       pathway === 'best_next'
-        ? `<p class="results-note">Any genre, closest genre ranked higher. Pick a direction below or tap a key above to choose yourself.</p>`
+        ? `<p class="results-note">Any genre, closer genres rank higher</p>`
         : '';
     el.innerHTML = `
       <h2 class="results-title">${esc(label)}</h2>
@@ -288,7 +298,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     const items = shown
       .map(
         (k) => `
-      <li class="rec" style="--k:${keyColor(k.track.key_camelot)}">
+      <li class="rec">
         ${recHead(k.track)}
         <p class="rec-why">${esc(keyTrackLine(k))}</p>
         <div class="rec-foot rec-foot-end">${playButton(k.track)}</div>
@@ -301,7 +311,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         : '';
     el.innerHTML = `
       <h2 class="results-title">Tracks in ${esc(key)} <span class="results-sub">${esc(keyName(key))}</span></h2>
-      <p class="results-note">${all.length} unplayed, closest BPM first. Not ranked: you choose.</p>
+      <p class="results-note">${all.length} unplayed, closest BPM first</p>
       ${all.length ? `<ol class="recs">${items}</ol>` : `<p class="hint">None of your unplayed tracks are in ${esc(key)}.</p>`}
       ${more}`;
   }
