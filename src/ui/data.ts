@@ -81,7 +81,7 @@ export async function loadCatalog(source: UiSettings['catalogSource']): Promise<
     const imported = store.importedCatalog();
     if (imported) return { tracks: [...imported, ...custom], origin: 'Imported on this device' };
     const bundled = await fetchCatalog('catalog.json');
-    if (bundled) return { tracks: [...bundled, ...custom], origin: 'Built from data/catalog.csv' };
+    if (bundled) return { tracks: [...bundled, ...custom], origin: 'Built into the app' };
   }
   const demo = (await fetchCatalog('sample-catalog.json')) ?? [];
   return { tracks: [...demo, ...custom], origin: source === 'mine' ? 'Demo (no catalog found)' : 'Demo tracks, not real songs' };

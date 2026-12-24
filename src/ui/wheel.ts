@@ -69,3 +69,26 @@ ${paths.join('')}
 <text x="${c}" y="${c + 7}" class="wheel-key">${current}</text>
 </svg>`;
 }
+
+/**
+ * The whole wheel in colour with every key named, for the start screen: a
+ * reference to read before anything is playing.
+ */
+export function wheelReferenceSvg(): string {
+  const size = 132;
+  const c = size / 2;
+  const parts: string[] = [];
+  for (const letter of ['B', 'A'] as const) {
+    const [r0, r1] = letter === 'B' ? [44, 64] : [25, 43];
+    for (let n = 1; n <= 12; n++) {
+      const code = `${n}${letter}`;
+      const mid = (n % 12) * 30;
+      const [x, y] = polar(c, c, (r0 + r1) / 2, mid);
+      parts.push(
+        `<path class="wseg" d="${segment(c, c, r0, r1, mid - 14.4, mid + 14.4)}" style="fill:${keyColor(code)}"><title>${code} ${keyName(code)}</title></path>`,
+        `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" class="wheel-code">${code}</text>`,
+      );
+    }
+  }
+  return `<svg class="wheel" viewBox="0 0 ${size} ${size}" role="img" aria-label="Camelot wheel: keys next to each other mix">${parts.join('')}</svg>`;
+}
