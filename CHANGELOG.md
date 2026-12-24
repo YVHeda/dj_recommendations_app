@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Versions follow semanti
 - A test fails the build if an email address or a computer file path gets into the public catalog files.
 
 ### Changed
+- New logo: the twelve key numbers of the wheel with one lit, around the skip-to-next symbol. It is in the app header, the home screen icons and the README, and the name is now written "Next Track" everywhere.
 - Visual polish: neutral grey surfaces instead of purple, one 4px spacing grid, three type weights, three corner sizes, and one set of line icons for the directions. The compatible keys are equal pads with colour only in a small key tag, and the playing-now card is tighter so the first Best next track shows without scrolling on larger phones for most titles. The start screen shows the full key wheel as a reference. The app icon and browser bar match.
 - Website names left in file tags are removed from the catalog (61 tracks), and the rekordbox importer now strips them, so a re-import does not bring them back. Five tracks had only a website name as the artist and now read "Unknown Artist" until the owner fills them in.
 - The live app link (https://yvheda.github.io/dj_recommendations_app/) is now in the README and in the repository's About section, so visitors can find it.

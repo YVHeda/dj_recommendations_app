@@ -25,6 +25,7 @@ import {
   type AppState,
   type UiSettings,
 } from './session';
+import { LOGO_SVG } from './logo';
 import { keyColor, keyName, wheelReferenceSvg, wheelSvg } from './wheel';
 
 // The direction buttons. Best next is not one: it shows until a direction is picked.
@@ -106,7 +107,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   root.innerHTML = `
   <header class="top">
-    <h1 class="brand">Next track</h1>
+    <h1 class="brand">${LOGO_SVG}Next Track</h1>
     <div class="top-actions">
       <button type="button" class="ghost" data-action="open-history">Set <span class="count" id="set-count"></span></button>
       <button type="button" class="ghost" data-action="open-settings">Settings</button>

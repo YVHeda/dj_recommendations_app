@@ -1,4 +1,4 @@
-/* Next track: booth-friendly dark theme.
+/* Next Track: booth-friendly dark theme.
    The Camelot key colours are the only accent; everything else stays quiet. */
 
 @font-face {
@@ -165,10 +165,18 @@ button:active:not(:disabled) {
   padding: 8px 0 4px;
 }
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: var(--t-l);
   font-weight: var(--w-strong);
   font-stretch: 75%;
   letter-spacing: 0.01em;
+}
+.logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 .top-actions {
   display: flex;

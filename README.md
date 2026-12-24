@@ -1,3 +1,5 @@
+<img src="public/icons/icon.svg" width="96" height="96" alt="Next Track logo">
+
 # Next Track: DJ next-track assistant
 
 A mobile-first installable web app (PWA) that helps a working DJ pick the next track. You choose what you want to do to the room first (energy up, maintain pace, pull back, singalong, or genre switch), and the app ranks options from your own catalog by harmonic key (Camelot), BPM and energy, with a plain-English reason for each pick.

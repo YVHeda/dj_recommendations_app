@@ -1,6 +1,6 @@
 {
-  "name": "Next track",
-  "short_name": "Next track",
+  "name": "Next Track",
+  "short_name": "Next Track",
   "description": "Pick the next track by key, BPM and energy, along the direction you choose.",
   "start_url": "./",
   "scope": "./",
