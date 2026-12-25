@@ -41,9 +41,15 @@ describe('Real catalog', () => {
           expect(c.id).not.toBe(current.id);
           if (current.id !== c.id && !historyIds.has(current.id)) expect(historyIds.has(c.id)).toBe(false);
           expect(rec.reasons.length).toBeGreaterThanOrEqual(3);
-          const d = c.energy - current.energy;
-          expect(d).toBeGreaterThanOrEqual(rule.energy.min - 1e-9);
-          expect(d).toBeLessThanOrEqual(rule.energy.max + 1e-9);
+          // Stars are rated within each genre, so energy is only checked when a genre is shared.
+          const comparable = sharedLabels(matchGenres(current), matchGenres(c)).length > 0;
+          if (rule.energy && comparable) {
+            const d = c.energy - current.energy;
+            expect(d).toBeGreaterThanOrEqual(rule.energy.min - 1e-9);
+            expect(d).toBeLessThanOrEqual(rule.energy.max + 1e-9);
+          } else {
+            expect(rec.deltas.energy).toBeNull();
+          }
           expect(rec.deltas.bpmEffective).toBeLessThanOrEqual(rule.bpmTolerance);
           if (rule.genreRule === 'same_genre') expect(sharedLabels(matchGenres(current), matchGenres(c)).length).toBeGreaterThan(0);
           if (rule.genreRule === 'different_family') expect(sharedLabels(current.genre_families, c.genre_families)).toEqual([]);

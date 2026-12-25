@@ -8,7 +8,7 @@ export { tracksInKey } from './browse';
 export type { KeyTrack } from './browse';
 export { effectiveBpmDistance, bpmScore } from './bpm';
 export type { BpmMatch } from './bpm';
-export { isEnergyInRange, energyScore } from './energy';
+export { isEnergyInRange, energyScore, energyChange } from './energy';
 export { splitGenres, formatGenres, separateUmbrellas, matchGenres, displayGenres, sharedLabels } from './genres';
 export { recommend, DEFAULT_PATHWAYS, DEFAULT_SCORING } from './recommend';
 export type { RecommendOptions } from './recommend';

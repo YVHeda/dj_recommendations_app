@@ -5,23 +5,25 @@ The user is a working DJ who mixes harmonically (Camelot), keeps tempo within a 
 
 ## 2. Product summary
 1. User identifies the current track (search the catalog, or enter it manually).
-2. App shows a track card: BPM, key, Camelot code, duration, genre, energy, vocal flag.
-3. User picks a pathway **before** seeing results.
-4. App shows the top 3 options for that pathway, expandable to 10, each with a one-line reason.
+2. App shows a track card: BPM, key, Camelot code, genre, energy, verified marker.
+3. App shows a Best next list right away, ranked across all genres (see 5.8). The user can pick a pathway to replace it.
+4. Either list shows the top 3 options, expandable to 10, each with a one-line reason.
 5. User taps "Played this" to make the chosen track the new current track. History prevents repeats.
 
-## 3. Pathways (user chooses one first)
+## 3. Pathways
 
-| Pathway | Genre rule | Energy rule (candidate minus current) | Extra rule |
+| Pathway | Genre rule | Energy rule (candidate minus current, same genre only) | Extra rule |
 |---|---|---|---|
 | Energy up | same genre | +0.5 to +1 (one star up) | none |
 | Maintain pace | same genre | 0 | tightest BPM match preferred |
 | Pull back | same genre | -1 to -0.5 (one star down) | none |
 | Singalong | same genre | within +/-0.5 | candidate must have `familiarity >= 4` |
-| Genre switch | different genre family | within +/-1 | wider BPM tolerance, half/double-time allowed |
-| Best next (default, not a button) | any genre, closeness scored | within +/-1 | shown before a pathway is chosen (see 5.8) |
+| Genre switch | different genre family | none: energy is not compared | wider BPM tolerance, half/double-time allowed |
+| Best next (default, not a button) | any genre, closeness scored | within +/-1 for tracks sharing a genre, not compared otherwise | shown before a pathway is chosen (see 5.8) |
 
 Owner decision (Dec 2026): energy is the rekordbox star rating on a 1 to 5 scale, so the ranges above are half the original 1 to 10 ranges. The vocal flag has no source and is not required by any pathway.
+
+Owner decision (Dec 2026): stars are rated **within each genre**. A 5-star hip-hop track is high energy for hip-hop, not equal to a 5-star big room track. So energy is only compared between tracks that share at least one genre (umbrella genres such as EDM do not count unless a track has nothing else). See 5.3.
 
 All ranges live in `config/pathways.json`, not in code. The owner will tune them.
 
@@ -43,7 +45,7 @@ Reference scenario for the genre-switch pathway: moving from Pitbull "Hotel Room
 | duration_sec | integer | |
 | genre | string | one or more owner labels. Several genres go in one cell separated by `/`, `,` or `;` (e.g. `EDM/Tech House`); the importer writes them as `EDM, Tech House`, which is also how the app displays them. |
 | genre_family | string | coarser grouping used by the genre-switch pathway. Optional: filled from `config/genre-families.json` per genre, so a two-genre track can have two families. Can hold several values like `genre`. |
-| energy | integer | 1 to 5, the rekordbox star rating. Empty or 0 means unrated: the row is held back from the app. |
+| energy | integer | 1 to 5, the rekordbox star rating, rated within the track's genre: average energy over the whole track plus crowd energy, with BPM left out. Not comparable across genres. Empty or 0 means unrated: the row is held back from the app. |
 | vocal | bool | optional, informational only |
 | familiarity | integer | 1 to 5, how recognizable to a general crowd. Optional: unrated tracks are left out of singalong only. Suggested from Last.fm listener counts, confirmed by the owner. |
 | verified | bool | true once the owner has checked BPM and key by ear or in software |
@@ -78,20 +80,25 @@ Setting `keyStrictness`:
 - BPM score = `1 - distance / tolerance`, floored at 0.
 
 ### 5.3 Energy fit
-Let `delta = candidate.energy - current.energy`. Each pathway defines `[min, max]` and a `target`. Hard filter: delta within `[min, max]`. Energy score = `1 - |delta - target| / halfRange`, floored at 0.
+Applies only when the two tracks share a genre. Let `delta = candidate.energy - current.energy`. Each pathway defines `[min, max]` and a `target`.
+- Hard filter: delta within `[min, max]`.
+- Energy score: 1.0 at the target, falling in a straight line to `energyEdgeScore` (default 0.5) at the edge of the range.
+
+When the tracks share no genre, their stars cannot be compared: there is no energy filter, the energy score is `energyNotComparableScore` (default 0.75, midway between the best and worst score a comparable track can get), and the reason says energy was not compared. Both values live in `config/scoring.json`.
 
 ### 5.4 Pathway-specific score
 - Singalong: `familiarity / 5`.
+- Best next: genre closeness (see 5.8).
 - Other pathways: 1.0 (no extra term).
 
 ### 5.5 Combined score
 ```
-score = wKey*keyScore + wBpm*bpmScore + wEnergy*energyScore + wPath*pathScore - repeatPenalty
+score = wKey*keyScore + wBpm*bpmScore + wEnergy*energyScore + wPath*pathScore
 ```
 Default weights: `wKey 0.35, wBpm 0.25, wEnergy 0.25, wPath 0.15`. Candidates already in `history` are excluded. The current track is excluded. Ties break by smaller BPM distance, then by `verified = true`.
 
 ### 5.6 Explainability (required)
-Every recommendation returns `reasons[]`, plain English, e.g. "Key: 8A to 9A (adjacent)", "BPM: +2 (within 4)", "Energy: +1 (7 to 8)". The UI shows the main reason inline and the rest on expand. No recommendation may be shown without reasons.
+Every recommendation returns `reasons[]`, plain English, e.g. "Key: 8A to 9A (adjacent)", "BPM: +2 (within 4)", "Energy: +1 (3 to 4)". The UI shows the main reason inline and the rest on expand. No recommendation may be shown without reasons.
 
 ### 5.7 Empty results
 If a pathway returns fewer than 10 options, show what exists and a hint naming the binding constraint (for example "No same-genre tracks within +/-4 BPM and a compatible key. Try relaxed key mode or add tracks to the catalog.").
@@ -102,13 +109,13 @@ Owner decision (Dec 2026): the app supports the DJ's own choices instead of deci
   - Mixes (the moves scored in 5.1): same key, +1 and -1, relative, +2 energy boost, the two diagonals.
   - Your moves (the owner's): +3, +5 and +7 numbers clockwise on the wheel, same letter. Steps are Camelot numbers, not semitones. These are listed for the DJ to choose and are never used to rank tracks.
   - Example for 8A: 8A, 9A, 7A, 8B, 10A, 9B, 7B, then 11A, 1A, 3A.
-- **Tracks in a key.** Tapping a key lists every unplayed track in it, closest BPM first (half/double time only when the track is marked), with the BPM gap and energy change. No cut-off and no ranking.
-- **Best next.** As soon as a track is selected, a ranked list shows without choosing a direction. It uses the normal scoring (5.5) with: any genre allowed, energy change within +/-1, BPM within 4, and a pathway term for genre closeness (same genre 1, shared family 0.5, different family 0). Choosing a pathway replaces it; tapping the chosen pathway again goes back to it.
+- **Tracks in a key.** Tapping a key lists every unplayed track in it, closest BPM first (half/double time only when the track is marked), with the BPM gap and, for tracks sharing a genre, the energy change. No cut-off and no ranking.
+- **Best next.** As soon as a track is selected, a ranked list shows without choosing a direction. It uses the normal scoring (5.5) with: any genre allowed, energy change within +/-1 for tracks sharing a genre (not compared otherwise, see 5.3), BPM within 4, and a pathway term for genre closeness (same genre 1, shared family 0.5, different family 0). Choosing a pathway replaces it; tapping the chosen pathway again goes back to it.
 
 ## 6. Features in v1
 
-1. **Track input:** search the catalog by title or artist; manual entry form for tracks not in the catalog (BPM, key, duration, genre, energy, vocal). Manual entries can be saved to the local catalog.
-2. **Track card** with editable fields and a visible "verified / unverified" marker.
+1. **Track input:** search the catalog by title or artist; manual entry form for tracks not in the catalog (BPM, key, genre, genre family, energy, optional familiarity). Manual entries can be saved to the local catalog.
+2. **Track card** with a visible "verified / unverified" marker. Editing fields on the card was cut in M3: edits happen in `data/catalog.csv`.
 3. **Pathway selector** (five buttons). Before one is chosen, the Best next list shows (5.8).
    Compatible keys on the track card, each tappable to list the tracks in that key (5.8).
 4. **Results list:** top 3, "show 10" expander, per-option reasons, BPM/energy deltas, Camelot relationship chip.
@@ -132,7 +139,8 @@ Owner decision (Dec 2026): the app supports the DJ's own choices instead of deci
 Checks (unit tests with synthetic fixtures):
 - Camelot wrap: 12A and 1A are adjacent; 8A and 8B are relative; 8A and 3A are incompatible in strict mode.
 - BPM: 128 vs 64 has distance 0 when half/double is allowed, and 64 when not.
-- Each pathway excludes candidates outside its energy range.
+- Each pathway with an energy range excludes same-genre candidates outside it.
+- Tracks that share no genre are never filtered or ranked by their stars.
 - Singalong never returns a track with `familiarity` below 4 or unrated.
 - Genre switch never returns a track in the current genre family.
 - History and current track are never returned.
@@ -140,7 +148,7 @@ Checks (unit tests with synthetic fixtures):
 
 **M2: Catalog pipeline.** `build:catalog` validates the CSV (key format, ranges, required fields) and writes `public/catalog.json`. Fails loudly with row numbers on bad data.
 
-**M3: UI.** Mobile-first screens: input, track card, pathway selector, results, history, settings. Check: usable at 360px width; thumb-reachable controls; the pathway is always chosen before results render.
+**M3: UI.** Mobile-first screens: input, track card, pathway selector, results, history, settings. Check: usable at 360px width; thumb-reachable controls; Best next shows as soon as a track is picked, and choosing a pathway replaces it.
 
 **M4: PWA + offline.** Manifest, icons, service worker. Check: installs on Android Chrome, loads in airplane mode.
 

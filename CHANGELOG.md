@@ -10,6 +10,10 @@ All notable changes to this project are documented here. Versions follow semanti
 - A test fails the build if an email address or a computer file path gets into the public catalog files.
 
 ### Changed
+- Energy is only compared between tracks that share a genre, because the owner's stars are rated within each genre. Before, Genre switch and Best next compared stars across genres, so they dropped or ranked tracks on a difference that has no meaning.
+  - Genre switch has no energy rule any more. Best next keeps its one-star rule for tracks sharing a genre.
+  - Tracks that share no genre get a neutral energy score (`energyNotComparableScore` in `config/scoring.json`, 0.75), and their reasons say energy was not compared. The one-line summary and the key list leave energy out for them.
+- SPEC corrected to match the app: Best next shows before a pathway is chosen, the energy score formula, no repeat penalty, and the 1 to 5 scale in the example reason. The energy field now records how stars are rated.
 - New logo: the twelve key numbers of the wheel with one lit, around the skip-to-next symbol. It is in the app header, the home screen icons and the README, and the name is now written "Next Track" everywhere.
 - Visual polish: neutral grey surfaces instead of purple, one 4px spacing grid, three type weights, three corner sizes, and one set of line icons for the directions. The compatible keys are equal pads with colour only in a small key tag, and the playing-now card is tighter so the first Best next track shows without scrolling on larger phones for most titles. The start screen shows the full key wheel as a reference. The app icon and browser bar match.
 - Website names left in file tags are removed from the catalog (61 tracks), and the rekordbox importer now strips them, so a re-import does not bring them back. Five tracks had only a website name as the artist and now read "Unknown Artist" until the owner fills them in.
