@@ -5,11 +5,15 @@
 //   2. Remove the track playing now and anything already played this set.
 //   3. Apply the pathway's hard rules, in this order: genre, energy change,
 //      singalong requirement (familiarity), BPM gap, key compatibility.
-//      A track that breaks any rule is out. We count how many survive each
+//      A track that breaks any rule is out. The energy rule only applies to
+//      tracks that share a genre with the current one, because stars are
+//      rated within each genre and mean nothing across genres. We count how many survive each
 //      step so we can explain a short list.
 //   4. Score each survivor from 0 to 1 on four things: key, BPM, energy, and a
 //      pathway-specific extra. Combine them with weights (default: key 35%,
-//      BPM 25%, energy 25%, pathway 15%).
+//      BPM 25%, energy 25%, pathway 15%). A track whose energy cannot be
+//      compared gets a neutral energy score, midway between the best (1) and
+//      worst (0.5) a comparable track can get, so it is neither helped nor hurt.
 //      For Best next (the default list before a direction is picked), the
 //      pathway part is genre closeness: same genre 1, shared family 0.5,
 //      different family 0. Any genre may appear, closer ones rank higher.
@@ -21,7 +25,7 @@ import defaultPathways from '../../config/pathways.json';
 import defaultScoring from '../../config/scoring.json';
 import { bpmScore, effectiveBpmDistance } from './bpm';
 import { isKeyAllowed, keyRelationship, relationshipLabel } from './camelot';
-import { energyScore, isEnergyInRange } from './energy';
+import { energyChange, energyScore, isEnergyInRange } from './energy';
 import { displayGenres, formatGenres, matchGenres, sharedLabels } from './genres';
 import type {
   EngineSettings,
@@ -115,8 +119,14 @@ export function recommend(
   pool = pool.filter((t) => passesGenreRule(current, t, pathway.genreRule));
   funnel.push({ stage: 'genre', remaining: pool.length });
 
-  pool = pool.filter((t) => isEnergyInRange(t.energy - current.energy, pathway.energy));
-  funnel.push({ stage: 'energy', remaining: pool.length });
+  const energyRule = pathway.energy;
+  if (energyRule) {
+    pool = pool.filter((t) => {
+      const change = energyChange(current, t);
+      return change === null || isEnergyInRange(change, energyRule);
+    });
+    funnel.push({ stage: 'energy', remaining: pool.length });
+  }
 
   const minFamiliarity = pathway.minFamiliarity;
   if (minFamiliarity !== undefined) {
@@ -138,11 +148,14 @@ export function recommend(
 
   // Step 4: score the survivors.
   const scored: Recommendation[] = withKey.map(({ t, bpm, rel }) => {
-    const energyDelta = t.energy - current.energy;
+    const energyDelta = energyChange(current, t);
     const parts = {
       key: scoring.keyScores[rel],
       bpm: bpmScore(bpm.distance, tolerance),
-      energy: energyScore(energyDelta, pathway.energy, scoring.energyEdgeScore),
+      energy:
+        energyDelta === null || !energyRule
+          ? scoring.energyNotComparableScore
+          : energyScore(energyDelta, energyRule, scoring.energyEdgeScore),
       // Singalong rewards crowd familiarity (5/5 scores 1.0). Best next rewards a
       // close genre (see genreCloseness). Other pathways have no extra term.
       path:
@@ -164,7 +177,9 @@ export function recommend(
       bpm.mode === 'normal'
         ? `BPM: ${signed(t.bpm - current.bpm)} (${fmt(current.bpm)} to ${fmt(t.bpm)}, within ${fmt(tolerance)})`
         : `BPM: ${fmt(t.bpm)} played at ${bpm.mode} time against ${fmt(current.bpm)} (gap ${fmt(bpm.distance)}, within ${fmt(tolerance)})`,
-      `Energy: ${signed(energyDelta)} (${fmt(current.energy)} to ${fmt(t.energy)})`,
+      energyDelta === null
+        ? 'Energy: not compared (stars are rated within each genre)'
+        : `Energy: ${signed(energyDelta)} (${fmt(current.energy)} to ${fmt(t.energy)})`,
       pathwayReason(current, t, pathway),
     ];
     if (!t.verified) reasons.push('Note: BPM and key not yet verified');
@@ -264,7 +279,9 @@ function buildHint(
         : pathway.genreRule === 'same_family'
           ? `a shared genre family (${formatGenres(current.genre_families)})`
           : `a shared genre (${formatGenres(matchGenres(current))})`,
-    energy: `an energy change of ${signed(e.min)} to ${signed(e.max)}`,
+    energy: e
+      ? `an energy change of ${signed(e.min)} to ${signed(e.max)}${pathway.genreRule === 'any' ? ' within the same genre' : ''}`
+      : 'energy',
     singalong: `a familiarity of ${pathway.minFamiliarity ?? 1} or more`,
     bpm: `a BPM within ${fmt(tolerance)}`,
     key: `a ${keyStrictness} key match with ${current.key_camelot}`,
