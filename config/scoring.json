@@ -10,5 +10,6 @@
   },
   "keyStrictness": "strict",
   "energyEdgeScore": 0.5,
+  "energyNotComparableScore": 0.75,
   "maxResults": 10
 }

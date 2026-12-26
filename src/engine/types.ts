@@ -27,7 +27,7 @@ export interface Track {
   umbrella_genres: string[];
   /** Coarser groupings used by the genre-switch pathway, one or more. Never empty. */
   genre_families: string[];
-  /** 1 to 5, the rekordbox star rating. */
+  /** 1 to 5, the rekordbox star rating. Rated within the track's genre, so only comparable between tracks that share one. */
   energy: number;
   /** Has prominent vocals, or null if not recorded. Informational only: no pathway requires it. */
   vocal: boolean | null;
@@ -68,7 +68,11 @@ export interface EnergyRule {
 export interface PathwayConfig {
   label: string;
   genreRule: GenreRule;
-  energy: EnergyRule;
+  /**
+   * Allowed energy change. Applied only to candidates that share a genre with the
+   * current track. Left out for genre switch, where no candidate does.
+   */
+  energy?: EnergyRule;
   bpmTolerance: number;
   allowHalfDouble: boolean;
   /** Candidate must have at least this familiarity. Tracks with no familiarity rating are left out. */
@@ -100,6 +104,8 @@ export interface ScoringConfig {
   keyStrictness: KeyStrictness;
   /** Energy score given to a change at the edge of the allowed range (target scores 1). */
   energyEdgeScore: number;
+  /** Energy score given when two tracks share no genre, so their stars cannot be compared. */
+  energyNotComparableScore: number;
   maxResults: number;
 }
 
@@ -120,8 +126,8 @@ export interface Deltas {
   bpmEffective: number;
   /** How the candidate is played against the current track. */
   tempoMode: TempoMode;
-  /** Candidate energy minus current energy. */
-  energy: number;
+  /** Candidate energy minus current energy, or null if the two tracks share no genre. */
+  energy: number | null;
   keyRelationship: KeyRelationship;
 }
 

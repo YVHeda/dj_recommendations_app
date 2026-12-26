@@ -12,7 +12,20 @@
 // Scoring the edges at `edgeScore` (default 0.5, in config/scoring.json)
 // keeps every allowed track above zero while still preferring the target.
 
-import type { EnergyRule } from './types';
+import { matchGenres, sharedLabels } from './genres';
+import type { EnergyRule, Track } from './types';
+
+/**
+ * Energy change (candidate minus current), or null when it means nothing.
+ *
+ * Stars are rated within each genre (SPEC 4): 5 stars on a hip-hop track means
+ * high energy for hip-hop, not the same energy as a 5-star big room track. So
+ * two tracks are only compared when they share at least one genre.
+ */
+export function energyChange(current: Track, candidate: Track): number | null {
+  if (sharedLabels(matchGenres(current), matchGenres(candidate)).length === 0) return null;
+  return candidate.energy - current.energy;
+}
 
 // Energy values can be decimals (7.5), so compare with a small allowance
 // for rounding (7.5 - 7.0 can come out as 0.4999999).

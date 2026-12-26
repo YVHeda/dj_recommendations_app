@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PATHWAYS,
+  DEFAULT_SCORING,
   bpmScore,
   compatibleKeys,
   effectiveBpmDistance,
@@ -100,11 +101,17 @@ describe('Energy', () => {
 
 describe('Pathway filters', () => {
   it.each(ALL_PATHWAYS)('%s excludes candidates outside its energy range', (p) => {
-    const { min, max } = DEFAULT_PATHWAYS[p].energy;
+    const rule = DEFAULT_PATHWAYS[p].energy;
     const result = recommend(CURRENT, CATALOG, p, { settings: { keyStrictness: 'relaxed' } });
+    expect(result.recommendations.length).toBeGreaterThan(0);
     for (const r of result.recommendations) {
-      expect(r.deltas.energy).toBeGreaterThanOrEqual(min);
-      expect(r.deltas.energy).toBeLessThanOrEqual(max);
+      if (!rule) {
+        // Genre switch: stars are rated within each genre, so energy is not compared.
+        expect(r.deltas.energy).toBeNull();
+        continue;
+      }
+      expect(r.deltas.energy).toBeGreaterThanOrEqual(rule.min);
+      expect(r.deltas.energy).toBeLessThanOrEqual(rule.max);
     }
   });
 
@@ -328,9 +335,49 @@ describe('Best next', () => {
     expect(r.recommendations[2].reasons.join(' ')).toContain('different family');
   });
 
-  it('requires energy within 1 and BPM within 4, and skips played tracks', () => {
+  it('requires same-genre energy within 1 and BPM within 4, and skips played tracks', () => {
     const r = recommend(now, [now, same, tooHot, tooFast, played], 'best_next', { history: [played] });
     expect(ids(r)).toEqual(['bn-same']);
+  });
+});
+
+describe('Energy across genres (stars are rated within each genre)', () => {
+  const now = makeTrack({ id: 'xg-now', energy: 5 });
+  const genreTwo = { genres: ['Test Genre Two'], genre_families: ['Test Family Y'] };
+  const low = makeTrack({ id: 'xg-low', energy: 1, ...genreTwo });
+  const high = makeTrack({ id: 'xg-high', energy: 5, ...genreTwo });
+  const cousinLow = makeTrack({ id: 'xg-cousin', energy: 1, genres: ['Test Genre Four'] });
+  const sameGenreLow = makeTrack({ id: 'xg-same-low', energy: 1 });
+
+  it.each(['genre_switch', 'best_next'] as PathwayId[])('%s keeps and scores other genres the same whatever their stars', (p) => {
+    const r = recommend(now, [now, low, high], p);
+    expect(ids(r).sort()).toEqual(['xg-high', 'xg-low']);
+    const [a, b] = r.recommendations;
+    expect(a.score).toBeCloseTo(b.score);
+    for (const x of r.recommendations) {
+      expect(x.deltas.energy).toBeNull();
+      expect(x.parts.energy).toBe(DEFAULT_SCORING.energyNotComparableScore);
+      expect(x.reasons).toContain('Energy: not compared (stars are rated within each genre)');
+    }
+  });
+
+  it('best next still applies the energy rule within the same genre', () => {
+    expect(ids(recommend(now, [now, sameGenreLow], 'best_next'))).toEqual([]);
+  });
+
+  it('does not compare different genres in one family', () => {
+    const r = recommend(now, [now, cousinLow], 'best_next');
+    expect(r.recommendations[0].deltas.energy).toBeNull();
+  });
+
+  it('compares tracks that share one of several genres', () => {
+    const two = makeTrack({ id: 'xg-two', energy: 4, genres: [...now.genres, 'Test Genre Two'] });
+    expect(recommend(now, [now, two], 'best_next').recommendations[0].deltas.energy).toBe(-1);
+  });
+
+  it('shows no energy change for other genres when browsing a key, and sorts them after comparable ones', () => {
+    const list = tracksInKey(now, [now, low, sameGenreLow], now.key_camelot);
+    expect(list.map((k) => [k.track.id, k.energyChange])).toEqual([['xg-same-low', -4], ['xg-low', null]]);
   });
 });
 

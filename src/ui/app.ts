@@ -82,6 +82,12 @@ function signed(n: number): string {
   return r > 0 ? `+${r}` : r === 0 ? '0' : `${r}`;
 }
 
+/** "same energy", "energy +1", or nothing when the two tracks share no genre (stars are rated within each genre). */
+function energyText(change: number | null): string {
+  if (change === null) return '';
+  return change === 0 ? 'same energy' : `energy ${signed(change)}`;
+}
+
 function energyPips(e: number, label = true): string {
   const pips = [1, 2, 3, 4, 5].map((i) => `<span class="pip${i <= e ? ' on' : ''}"></span>`).join('');
   return `<span class="pips" ${label ? `role="img" aria-label="Energy ${e} of 5"` : 'aria-hidden="true"'}>${pips}</span>`;
@@ -215,8 +221,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     const key = KEY_SUMMARY[d.keyRelationship];
     const roundedBpm = Math.round(d.bpm * 10) / 10;
     const bpm = d.tempoMode !== 'normal' ? `${d.tempoMode} time` : roundedBpm === 0 ? 'same BPM' : `${signed(d.bpm)} BPM`;
-    const energy = d.energy === 0 ? 'same energy' : `energy ${signed(d.energy)}`;
-    return `${key}, ${bpm}, ${energy}`;
+    return [key, bpm, energyText(d.energy)].filter(Boolean).join(', ');
   }
 
   function renderResults() {
@@ -289,8 +294,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   function keyTrackLine(k: KeyTrack): string {
     const gap = Math.round(k.bpmGap * 10) / 10;
     const bpm = k.tempoMode !== 'normal' ? `${k.tempoMode} time, gap ${gap} BPM` : gap === 0 ? 'same BPM' : `${signed(k.track.bpm - (state.current?.bpm ?? 0))} BPM`;
-    const energy = k.energyChange === 0 ? 'same energy' : `energy ${signed(k.energyChange)}`;
-    return `${bpm}, ${energy}, ${displayGenres(k.track)}`;
+    return [bpm, energyText(k.energyChange), displayGenres(k.track)].filter(Boolean).join(', ');
   }
 
   function renderKeyTracks(el: HTMLElement, current: Track, key: string) {
